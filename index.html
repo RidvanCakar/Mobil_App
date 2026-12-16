@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b0c10" />
+    <title>Piyano Sahnesi</title>
+  </head>
+  <body>
+    <div id="menu" class="menu">
+      <header class="top">
+        <div class="logo" aria-hidden="true">𝄞</div>
+        <div class="brand">
+          <h1>Piyano Sahnesi</h1>
+          <p>KONSER PİYANOSU &amp; RİTİM STÜDYOSU</p>
+        </div>
+        <button id="muteBtn" class="icon-btn" aria-label="Sesi aç / kapat"></button>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-mode="tiles" role="tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="3.5" height="16" rx="1"/><rect x="10.25" y="4" width="3.5" height="16" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>
+          Konser Karoları
+        </button>
+        <button class="tab" data-mode="piano" role="tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke-width="2"/></svg>
+          Kuyruklu Piyano
+        </button>
+      </nav>
+
+      <section id="tilesPanel" class="panel">
+        <div class="section-head">
+          <h2>TEMPO &amp; HASSASİYET</h2>
+          <span id="diffHint" class="hint"></span>
+        </div>
+        <div id="diffGrid" class="diff-grid"></div>
+
+        <div class="section-head">
+          <h2>KONSER REPERTUVARI</h2>
+          <span class="muted">Çalmak için bir esere dokun</span>
+        </div>
+        <div id="songList" class="song-list"></div>
+      </section>
+
+      <section id="pianoPanel" class="panel hidden"></section>
+
+      <footer class="foot">
+        <span id="footLeft">Şeritlere dokun veya D F J K tuşları</span>
+        <button id="creditsBtn" class="link-btn"><span id="loadState">Piyano yükleniyor…</span> ⓘ</button>
+      </footer>
+    </div>
+
+    <div id="gameWrap" class="hidden"><div id="game"></div></div>
+
+    <div id="result" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div id="resStars" class="stars"></div>
+        <h2 id="resTitle"></h2>
+        <p id="resSong" class="muted"></p>
+        <div id="resNew" class="new-record hidden">Yeni rekor!</div>
+        <div class="stats">
+          <div><span>Skor</span><b id="resScore"></b></div>
+          <div><span>En iyi</span><b id="resBest"></b></div>
+          <div><span>En uzun kombo</span><b id="resCombo"></b></div>
+          <div><span id="resExtraLabel"></span><b id="resExtra"></b></div>
+        </div>
+        <div class="modal-actions">
+          <button id="resMenu" class="btn ghost">Menüye Dön</button>
+          <button id="resRetry" class="btn gold-btn">Tekrar Çal</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="credits" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card credits">
+        <h2>Lisanslar</h2>
+        <p><b>Piyano sesleri:</b> Salamander Grand Piano V3, Alexander Holm — CC BY 3.0</p>
+        <p><b>Notalar:</b> Mutopia Project (mutopiaproject.org) baskılarından düzenlendi.<br />
+          Für Elise, Rondo Alla Turca, Do Majör Prelüd, Ode to Joy — kamu malı (CC0).<br />
+          Canon in D — CC BY 4.0, Jim Paterson'ın çalışması temel alınarak.</p>
+        <p>Bestelerin tamamı telif süresi dolmuş klasik eserlerdir.</p>
+        <button id="creditsClose" class="btn gold-btn">Tamam</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

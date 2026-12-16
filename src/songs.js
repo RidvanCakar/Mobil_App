@@ -1,0 +1,86 @@
+// Eser listesi. Nota verileri songData.js içinde (Mutopia Project'in serbest lisanslı notalarından üretildi).
+import { SONG_DATA } from './songData.js';
+
+function fixedSong(meta) {
+  const data = SONG_DATA[meta.id];
+  const tiles = data.tiles.map(([t, d, accent, notes]) => ({ t, d, accent, notes }));
+  return {
+    ...meta,
+    bpm: data.bpm,
+    create: () => ({ total: tiles.length, tileBeat: data.tileBeat, next: (i) => tiles[i] ?? null }),
+  };
+}
+
+// Sonsuz mod: La minör pentatonik ezgi + Am–F–C–G akor yürüyüşü, her döngüde biraz farklı
+function endlessSong(meta) {
+  return {
+    ...meta,
+    create() {
+      const SCALE = [69, 72, 74, 76, 79, 81, 84, 86, 88];
+      const ROOTS = [45, 41, 48, 43];
+      const CHORDS = [
+        [57, 60, 64],
+        [53, 57, 60],
+        [55, 60, 64],
+        [55, 59, 62],
+      ];
+      const cache = [];
+      let step = 0;
+      let t = 0;
+      let idx = 3;
+      const gen = () => {
+        const bar = Math.floor(step / 8) % 4;
+        const pos = step % 8;
+        idx += Math.random() < 0.25 ? (Math.random() < 0.5 ? -2 : 2) : Math.floor(Math.random() * 3) - 1;
+        idx = Math.max(0, Math.min(SCALE.length - 1, idx));
+        let mel = SCALE[idx];
+        if (pos === 0) {
+          // Ölçü başında akora uyan bir notaya yaslan
+          const pcs = CHORDS[bar].map((n) => n % 12);
+          while (!pcs.includes(mel % 12) && idx > 0) mel = SCALE[--idx];
+        }
+        const d = pos === 7 && Math.random() < 0.5 ? 1 : 0.5;
+        const notes = [[mel, 0, d, 0.72]];
+        if (pos === 0) {
+          notes.push([ROOTS[bar], 0, 4, 0.6]);
+          CHORDS[bar].forEach((n, i) => notes.push([n, 0.5 + i * 0.5, 3 - i * 0.5, 0.32]));
+        }
+        const tile = { t, d, accent: pos === 0 ? 1 : 0, notes };
+        t += d;
+        step++;
+        return tile;
+      };
+      return {
+        total: Infinity,
+        tileBeat: 0.5,
+        next(i) {
+          while (cache.length <= i) cache.push(gen());
+          return cache[i];
+        },
+      };
+    },
+  };
+}
+
+export const SONGS = [
+  fixedSong({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
+  fixedSong({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
+  fixedSong({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),
+  fixedSong({ id: 'prelude', title: 'Do Majör Prelüd', composer: 'Johann Sebastian Bach', badge: 'Prelüd' }),
+  fixedSong({ id: 'nese', title: 'Neşeye Övgü', composer: 'Ludwig van Beethoven', badge: 'Senfoni' }),
+  endlessSong({
+    id: 'sonsuz',
+    title: 'Sonsuz Nocturne Doğaçlama',
+    composer: 'Prosedürel Gam & Arpej Motoru',
+    badge: 'Sonsuz',
+    bpm: 120,
+    endless: true,
+  }),
+];
+
+export const DIFFICULTIES = [
+  { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', chords: false, wide: true, noFail: true },
+  { id: 'chill', name: 'Rahat', mult: 0.78, tag: 'Geniş', hint: 'Geniş vuruş aralığı', chords: false, wide: true, noFail: false },
+  { id: 'normal', name: 'Normal', mult: 1.0, tag: 'Klasik', hint: 'Klasik tempo & çift karolar', chords: true, wide: false, noFail: false },
+  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Hızlı', hint: 'Hızlı · hata affı yok', chords: true, wide: false, noFail: false },
+];
