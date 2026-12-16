@@ -1,8 +1,9 @@
 // Eser listesi. Nota verileri songData.js içinde (Mutopia Project'in serbest lisanslı notalarından üretildi).
 import { SONG_DATA } from './songData.js';
+import { TURKU_DATA } from './turkuData.js';
 
-function fixedSong(meta) {
-  const data = SONG_DATA[meta.id];
+function fixedSong(meta, source = SONG_DATA) {
+  const data = source[meta.id];
   const tiles = data.tiles.map(([t, d, accent, notes]) => ({ t, d, accent, notes }));
   return {
     ...meta,
@@ -62,13 +63,21 @@ function endlessSong(meta) {
   };
 }
 
+const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
+const turku = (m) => fixedSong({ ...m, category: 'turku' }, TURKU_DATA);
+
+export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
+
 export const SONGS = [
-  fixedSong({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
-  fixedSong({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
-  fixedSong({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),
-  fixedSong({ id: 'prelude', title: 'Do Majör Prelüd', composer: 'Johann Sebastian Bach', badge: 'Prelüd' }),
-  fixedSong({ id: 'nese', title: 'Neşeye Övgü', composer: 'Ludwig van Beethoven', badge: 'Senfoni' }),
+  turku({ id: 'uskudar', title: "Üsküdar'a Gider İken", composer: 'Anonim · İstanbul', badge: 'Türkü' }),
+  turku({ id: 'canakkale', title: 'Çanakkale İçinde', composer: 'Anonim · Kastamonu', badge: 'Türkü' }),
+  klasik({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
+  klasik({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
+  klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),
+  klasik({ id: 'prelude', title: 'Do Majör Prelüd', composer: 'Johann Sebastian Bach', badge: 'Prelüd' }),
+  klasik({ id: 'nese', title: 'Neşeye Övgü', composer: 'Ludwig van Beethoven', badge: 'Senfoni' }),
   endlessSong({
+    category: 'klasik',
     id: 'sonsuz',
     title: 'Sonsuz Nocturne Doğaçlama',
     composer: 'Prosedürel Gam & Arpej Motoru',
@@ -80,7 +89,7 @@ export const SONGS = [
 
 export const DIFFICULTIES = [
   { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', chords: false, wide: true, noFail: true, lives: Infinity },
-  { id: 'chill', name: 'Rahat', mult: 0.78, tag: '3 can', hint: 'Geniş vuruş aralığı · 3 can', chords: false, wide: true, noFail: false, lives: 3 },
-  { id: 'normal', name: 'Normal', mult: 1.0, tag: '3 can', hint: 'Klasik tempo · 3 can · çift karolar', chords: true, wide: false, noFail: false, lives: 3 },
-  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Tek can', hint: 'Hızlı · tek can · hata affı yok', chords: true, wide: false, noFail: false, lives: 1 },
+  { id: 'chill', name: 'Rahat', mult: 0.78, tag: '3 can', hint: 'Geniş aralık · 3 can', chords: false, wide: true, noFail: false, lives: 3 },
+  { id: 'normal', name: 'Normal', mult: 1.0, tag: '3 can', hint: '3 can · çift karolar', chords: true, wide: false, noFail: false, lives: 3 },
+  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Tek can', hint: 'Hızlı · tek can', chords: true, wide: false, noFail: false, lives: 1 },
 ];

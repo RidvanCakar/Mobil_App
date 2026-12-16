@@ -1,7 +1,7 @@
 import './style.css';
 import Phaser from 'phaser';
 import { GameScene } from './GameScene.js';
-import { SONGS, DIFFICULTIES } from './songs.js';
+import { SONGS, DIFFICULTIES, CATEGORIES } from './songs.js';
 import { unlockAudio, isMuted, setMuted, loadPiano, stopAll } from './audio.js';
 import { initPiano, setPianoActive } from './piano.js';
 import { load, save, getBest, setBest } from './storage.js';
@@ -67,14 +67,17 @@ function renderDiff() {
 
 // ---------- Eser listesi ----------
 function renderSongs() {
+  let lastCat = null;
   $('songList').innerHTML = SONGS.map((s) => {
     const best = getBest(s.id, diffId);
-    return `
+    const header = s.category !== lastCat ? `<div class="cat-head">${CATEGORIES[s.category]}</div>` : '';
+    lastCat = s.category;
+    return `${header}
       <div class="song" data-id="${s.id}" role="button" tabindex="0">
         <div class="song-info">
           <div class="song-title">
             <h3>${s.title}</h3>
-            <span class="badge ${s.endless ? 'teal' : ''}">${s.badge}</span>
+            <span class="badge ${s.endless ? 'teal' : ''} ${s.category === 'turku' ? 'red' : ''}">${s.badge}</span>
           </div>
           <div class="song-meta">
             ${s.composer} <span class="dot">•</span> ${s.bpm} BPM

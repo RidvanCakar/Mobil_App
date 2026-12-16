@@ -232,3 +232,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .credits p { font-size: 13px; line-height: 1.5; color: #c7cad6; margin: 10px 0; }
 .credits p b { color: var(--gold); }
 .credits .btn { width: 100%; margin-top: 8px; }
+
+.cat-head { margin: 6px 2px 0; font-size: 11px; letter-spacing: 0.16em; color: var(--muted); font-weight: 600; }
+.cat-head:first-child { margin-top: 0; }
+.badge.red { color: #f08a7a; background: rgba(240, 138, 122, 0.12); }
