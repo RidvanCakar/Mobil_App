@@ -38,6 +38,9 @@ export class GameScene extends Phaser.Scene {
     this.misses = 0;
     this.lastDouble = -10;
     this.lastLanes = [];
+    this.holds = []; // basılı tutulan uzun karolar
+    this.lives = this.diff.lives;
+    this.invulnUntil = 0;
     this.setMult(this.diff.mult);
 
     // Arka plan ve şerit çizgileri
@@ -52,6 +55,7 @@ export class GameScene extends Phaser.Scene {
     );
 
     this.createHud();
+    this.updateHud();
 
     // İlk karo: alt kenarı ekranın alt kısmında, dokununca oyun başlar
     this.spawnY = H - 320;
@@ -70,8 +74,10 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', (p, over) => {
       if (over.length) return; // geri düğmesine basıldı
       const lane = Phaser.Math.Clamp(Math.floor(p.x / LANE_W), 0, LANES - 1);
-      this.tap(lane, p.y);
+      this.tap(lane, p.y, `p${p.id}`);
     });
+    this.input.on('pointerup', (p) => this.releaseHold(`p${p.id}`));
+    this.input.on('pointerupoutside', (p) => this.releaseHold(`p${p.id}`));
 
     // Bilgisayarda test: D F J K (Esc = menü). Tarayıcının kendi klavye olayını kullanıyoruz,
     // sahne yeniden başladığında dinleyici iki kez eklenmesin diye kapanışta kaldırıyoruz.
@@ -79,11 +85,16 @@ export class GameScene extends Phaser.Scene {
     this.onKey = (e) => {
       if (e.repeat) return;
       const lane = KEYS.indexOf(e.code);
-      if (lane >= 0) this.tap(lane, H - SLOT);
+      if (lane >= 0) this.tap(lane, H - SLOT, `k${e.code}`);
       else if (e.code === 'Escape') this.cfg.onExit();
     };
+    this.onKeyUp = (e) => this.releaseHold(`k${e.code}`);
     window.addEventListener('keydown', this.onKey);
-    this.events.once('shutdown', () => window.removeEventListener('keydown', this.onKey));
+    window.addEventListener('keyup', this.onKeyUp);
+    this.events.once('shutdown', () => {
+      window.removeEventListener('keydown', this.onKey);
+      window.removeEventListener('keyup', this.onKeyUp);
+    });
   }
 
   // Tempo: bir vuruş kaç saniye, karolar saniyede kaç piksel insin
@@ -115,6 +126,11 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(1, 0.5)
       .setDepth(6);
 
+    this.livesText = this.add
+      .text(W - 30, 112, '', { fontFamily: SANS, fontSize: '30px', color: '#e8c26a' })
+      .setOrigin(1, 0.5)
+      .setDepth(6);
+
     this.scoreText = this.add
       .text(W / 2, 108, '0', { fontFamily: SERIF, fontSize: '78px', fontStyle: 'bold', color: '#e8c26a' })
       .setOrigin(0.5)
@@ -132,6 +148,11 @@ export class GameScene extends Phaser.Scene {
 
   updateHud() {
     this.scoreText.setText(String(this.score));
+    if (Number.isFinite(this.diff.lives)) {
+      const full = '♥'.repeat(Math.max(0, this.lives));
+      const empty = '♡'.repeat(Math.max(0, this.diff.lives - this.lives));
+      this.livesText.setText(full + empty);
+    }
     this.comboText.setText(this.combo >= 5 ? `${this.combo} kombo 🔥` : '');
     if (this.track.total !== Infinity) {
       this.progressBar.width = W * Math.min(1, this.current / this.track.total);
@@ -166,7 +187,11 @@ export class GameScene extends Phaser.Scene {
       tile.group = group;
       tile.hit = false;
       tile.long = spacing > SLOT * 1.2;
-      if (tile.long) tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, GOLD, 0.35).setDepth(2);
+      if (tile.long) {
+        // Uzun karo: ortada ince çizgi, altta "basılı tut" noktası
+        tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, GOLD, 0.35).setDepth(2);
+        tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, GOLD, 0.8).setDepth(2);
+      }
       group.tiles.push(tile);
       this.tiles.push(tile);
     });
@@ -188,15 +213,18 @@ export class GameScene extends Phaser.Scene {
   moveTile(t, dy) {
     t.y += dy;
     if (t.mark) t.mark.y += dy;
+    if (t.dot) t.dot.y += dy;
   }
 
   removeTile(t) {
     this.tiles = this.tiles.filter((x) => x !== t);
     if (t.mark) t.mark.destroy();
+    if (t.dot) t.dot.destroy();
+    t.mark = t.dot = null;
   }
 
   // ---------- Oynanış ----------
-  tap(lane, y) {
+  tap(lane, y, key) {
     this.flashLane(lane);
     if (this.state === 'over') return;
 
@@ -210,7 +238,7 @@ export class GameScene extends Phaser.Scene {
         this.startPulse?.stop();
         group.tiles.forEach((t) => t.setAlpha(1));
         this.startLabels?.forEach((l) => l.destroy());
-        this.hitTile(tile);
+        this.hitTile(tile, key);
       }
       return;
     }
@@ -218,9 +246,12 @@ export class GameScene extends Phaser.Scene {
     if (tile) {
       const bottom = tile.y + tile.h / 2;
       const windowTop = this.diff.wide ? 0 : H * 0.28; // karo yeterince aşağı inmiş mi?
-      if (bottom >= windowTop) this.hitTile(tile);
+      if (bottom >= windowTop) this.hitTile(tile, key);
       return;
     }
+
+    // Uzun karoyu tutarken aynı şeride tekrar dokunmak hata sayılmaz
+    if (this.holds.some((hd) => hd.tile.lane === lane && !hd.ended)) return;
 
     // Boş şeride dokunuldu
     if (this.diff.wide || this.diff.noFail) {
@@ -228,10 +259,10 @@ export class GameScene extends Phaser.Scene {
       this.updateHud();
       return;
     }
-    this.fail({ lane, y });
+    this.loseLife({ lane, y });
   }
 
-  hitTile(t) {
+  hitTile(t, key) {
     t.hit = true;
     const g = t.group;
     if (!g.played) {
@@ -239,17 +270,117 @@ export class GameScene extends Phaser.Scene {
       playChunk(g.notes, this.secPerBeat);
       g.played = true;
     }
-    this.score += t.long ? 2 : 1;
+    this.score += 1;
     this.combo++;
     this.maxCombo = Math.max(this.maxCombo, this.combo);
 
     this.removeTile(t);
-    t.setFillStyle(GOLD, 1);
-    this.tweens.add({ targets: t, alpha: 0, scaleX: 1.08, duration: 200, onComplete: () => t.destroy() });
+    if (t.long) {
+      this.startHold(t, key);
+    } else {
+      t.setFillStyle(GOLD, 1);
+      this.tweens.add({ targets: t, alpha: 0, scaleX: 1.08, duration: 200, onComplete: () => t.destroy() });
+    }
 
     g.remaining--;
     if (g.remaining === 0) this.advance();
     this.updateHud();
+  }
+
+  // ---------- Uzun karolar ----------
+  startHold(t, key) {
+    const bottom = t.y + t.h / 2;
+    t.setFillStyle(0x2a2414, 1);
+    const fill = this.add
+      .rectangle(t.x, bottom - 4, LANE_W - 16, t.h - 14, GOLD, 0.9)
+      .setOrigin(0.5, 1)
+      .setDepth(3);
+    fill.scaleY = 0.15;
+    this.holds.push({ tile: t, fill, key, b0: bottom, progress: 0, ended: false });
+  }
+
+  releaseHold(key) {
+    for (const hd of this.holds) {
+      if (hd.key !== key || hd.ended) continue;
+      hd.ended = true;
+      if (hd.progress >= 0.5) {
+        this.score += 1;
+        this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+1', '#c7cad6');
+      }
+      hd.fill.setAlpha(0.45);
+      this.updateHud();
+    }
+  }
+
+  completeHold(hd) {
+    hd.ended = true;
+    this.score += 2;
+    this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+2 Tam!', '#e8c26a');
+    hd.tile.setFillStyle(GOLD, 1);
+    this.tweens.add({ targets: [hd.tile, hd.fill], alpha: 0, duration: 250 });
+    this.updateHud();
+  }
+
+  updateHolds(dy) {
+    for (const hd of this.holds) {
+      const t = hd.tile;
+      t.y += dy;
+      hd.fill.y += dy;
+      if (!hd.ended) {
+        // Karo aşağı indikçe dolar; tamamen dolunca bonus
+        const moved = t.y + t.h / 2 - hd.b0;
+        hd.progress = Phaser.Math.Clamp((moved + SLOT * 0.35) / t.h, 0.15, 1);
+        hd.fill.scaleY = hd.progress;
+        if (hd.progress >= 1) this.completeHold(hd);
+      }
+    }
+    // Ekrandan çıkanları temizle
+    this.holds = this.holds.filter((hd) => {
+      if (hd.tile.y - hd.tile.h / 2 > H) {
+        hd.tile.destroy();
+        hd.fill.destroy();
+        return false;
+      }
+      return true;
+    });
+  }
+
+  popText(x, y, msg, color) {
+    const txt = this.add
+      .text(x, y, msg, { fontFamily: SANS, fontSize: '30px', fontStyle: 'bold', color })
+      .setOrigin(0.5)
+      .setDepth(8);
+    this.tweens.add({ targets: txt, y: y - 70, alpha: 0, duration: 650, onComplete: () => txt.destroy() });
+  }
+
+  // ---------- Can sistemi ----------
+  loseLife({ lane, y, tile }) {
+    if (this.time.now < this.invulnUntil) {
+      // Az önce can gitti: aynı anda ikinci can gitmesin, kaçan karo yine de temizlensin
+      if (tile) this.missGroup(tile.group);
+      return;
+    }
+    this.lives--;
+    this.updateHud();
+    if (this.lives <= 0) {
+      this.fail({ lane, y, tile });
+      return;
+    }
+    this.invulnUntil = this.time.now + 500;
+    this.cameras.main.shake(120, 0.004);
+    playMidi(40, 0.7, 0.35);
+    this.tweens.add({ targets: this.livesText, scale: 1.35, yoyo: true, duration: 120 });
+    if (tile) {
+      this.missGroup(tile.group);
+    } else {
+      this.misses++;
+      this.combo = 0;
+      const wrong = this.add
+        .rectangle(lane * LANE_W + LANE_W / 2, Math.max(SLOT / 2, y), LANE_W - 10, SLOT - 8, RED, 0.85)
+        .setDepth(3);
+      this.tweens.add({ targets: wrong, alpha: 0, duration: 450, onComplete: () => wrong.destroy() });
+      this.updateHud();
+    }
   }
 
   advance() {
@@ -314,6 +445,7 @@ export class GameScene extends Phaser.Scene {
       score: this.score,
       maxCombo: this.maxCombo,
       misses: this.misses,
+      livesLeft: this.lives,
       progress: total === Infinity ? null : Math.round((Math.min(this.current, total) / total) * 100),
     });
   }
@@ -329,6 +461,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state !== 'playing') return;
     const dy = (this.speed * delta) / 1000;
     for (const t of this.tiles) this.moveTile(t, dy);
+    this.updateHolds(dy);
     this.spawnY += dy;
     this.fillTiles();
 
@@ -337,6 +470,6 @@ export class GameScene extends Phaser.Scene {
     const missed = group.tiles.find((t) => !t.hit && t.y - t.h / 2 > H - SLOT * 0.35);
     if (!missed) return;
     if (this.diff.noFail) this.missGroup(group);
-    else this.fail({ lane: missed.lane, tile: missed });
+    else this.loseLife({ lane: missed.lane, tile: missed });
   }
 }

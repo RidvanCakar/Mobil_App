@@ -140,7 +140,7 @@ function exitToMenu() {
 function starsFor(r) {
   if (r.endless) return r.score >= 200 ? 3 : r.score >= 100 ? 2 : r.score >= 40 ? 1 : 0;
   if (!r.won) return 0;
-  return r.misses === 0 ? 3 : r.misses <= 3 ? 2 : 1;
+  return r.misses === 0 ? 3 : r.misses <= 2 ? 2 : 1;
 }
 
 function showResult(r) {
@@ -163,6 +163,9 @@ function showResult(r) {
   } else if (diff.noFail) {
     $('resExtraLabel').textContent = 'Kaçırılan';
     $('resExtra').textContent = r.misses;
+  } else if (r.won) {
+    $('resExtraLabel').textContent = 'Kalan can';
+    $('resExtra').textContent = `${'♥'.repeat(r.livesLeft)}${'♡'.repeat(diff.lives - r.livesLeft)}`;
   } else {
     $('resExtraLabel').textContent = 'İlerleme';
     $('resExtra').textContent = `%${r.progress}`;

@@ -79,8 +79,8 @@ export const SONGS = [
 ];
 
 export const DIFFICULTIES = [
-  { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', chords: false, wide: true, noFail: true },
-  { id: 'chill', name: 'Rahat', mult: 0.78, tag: 'Geniş', hint: 'Geniş vuruş aralığı', chords: false, wide: true, noFail: false },
-  { id: 'normal', name: 'Normal', mult: 1.0, tag: 'Klasik', hint: 'Klasik tempo & çift karolar', chords: true, wide: false, noFail: false },
-  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Hızlı', hint: 'Hızlı · hata affı yok', chords: true, wide: false, noFail: false },
+  { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', chords: false, wide: true, noFail: true, lives: Infinity },
+  { id: 'chill', name: 'Rahat', mult: 0.78, tag: '3 can', hint: 'Geniş vuruş aralığı · 3 can', chords: false, wide: true, noFail: false, lives: 3 },
+  { id: 'normal', name: 'Normal', mult: 1.0, tag: '3 can', hint: 'Klasik tempo · 3 can · çift karolar', chords: true, wide: false, noFail: false, lives: 3 },
+  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Tek can', hint: 'Hızlı · tek can · hata affı yok', chords: true, wide: false, noFail: false, lives: 1 },
 ];
