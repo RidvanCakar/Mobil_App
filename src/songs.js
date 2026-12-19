@@ -71,6 +71,9 @@ export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
 export const SONGS = [
   turku({ id: 'uskudar', title: "Üsküdar'a Gider İken", composer: 'Anonim · İstanbul', badge: 'Türkü' }),
   turku({ id: 'canakkale', title: 'Çanakkale İçinde', composer: 'Anonim · Kastamonu', badge: 'Türkü' }),
+  turku({ id: 'sari-gelin', title: 'Sarı Gelin', composer: 'Anonim · Erzurum', badge: 'Türkü' }),
+  turku({ id: 'cokertme', title: 'Çökertme', composer: 'Anonim · Muğla', badge: 'Türkü' }),
+  turku({ id: 'odam-kirec', title: 'Odam Kireç Tutmuyor', composer: 'Anonim · Eskişehir', badge: 'Türkü' }),
   klasik({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
   klasik({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
   klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),

@@ -122,12 +122,101 @@ def lh_44(notes, s, root):
     notes.append(dict(t=s + 2, d=2, m=r + 19, v=0.3))
 
 
+def lh_108(notes, s, root):
+    """10/8 aksak: 2+3 + 2+3 sekizlik. Kök + boş beşli."""
+    r = midi(root)
+    for off, d, m, v in [(0, 1, r, 0.5), (1, 1.5, r + 7, 0.34), (2.5, 1, r + 12, 0.42), (3.5, 1.5, r + 7, 0.32)]:
+        notes.append(dict(t=s + off, d=d, m=m, v=v))
+
+
+# ---------------- Sarı Gelin ----------------
+# Kaynak nota: 10/8 (2+3+2+3), Erzurum. Kısaltılmış form: 1-7, 8-11 + 2. bitiş, 14-19 + 2. bitiş.
+SG = {
+    1: 'R/1 B4/.5 C5/1 D5/1 D5/1.5',
+    2: 'D5/1 D5/.5 C5/1 D5/.5 C5/.5 D5/.5 E5/1',
+    3: 'R/1 C5/.5 D5/1 E5/1 E5/1.5',
+    4: 'E5/1 F5/.5 E5/.5 D5/.5 D5/.5 C5/.5 D5/.5 E5/1',
+    5: 'D5/1 E5/.5 D5/.5 C5/.5 C5/.5 B4/.5 C5/.5 D5/1',
+    6: 'C5/1 D5/.5 C5/.5 B4/.5 B4/.5 A4/.5 B4/.5 C5/1',
+    7: 'B4/1 C5/.5 A4/1 A4/2.5',
+    8: 'R/1 G4/.5 A4/1 A4/1 E5/1.5',
+    9: 'E5/1 E5/.5 D5/1 D5/.5 C5/.5 D5/.5 E5/1',
+    13: 'B4/1 C5/.5 A4/1 A4/1 A4/.5 B4/.5 C5/.5',
+    14: 'D5/1 B4/.5 C5/1 D5/1 D5/1.5',
+}
+SG_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 5, 6, 13, 14, 2, 3, 4, 5, 6, 7]
+SG_ROOT = ['G2', 'D2', 'A2', 'D2', 'G2', 'A2', 'A2', 'A2', 'A2', 'G2', 'A2', 'A2', 'G2', 'D2', 'A2', 'D2', 'G2', 'A2', 'A2']
+
+# ---------------- Odam Kireç Tutmuyor ----------------
+# Kaynak nota: 10/8 (2+3+2+3), Fa majör donanım (si bemol), Eskişehir. Kısaltılmış form (tekrarsız).
+OK = {
+    1: 'R/1 F4/.5 G4/1 A4/1 A4/1.5',
+    2: 'R/1 Bb4/.5 A4/.5 G4/.5 G4/2.5',
+    3: 'R/1 A4/.5 A4/1 F4/1 G4/1.5',
+    4: 'R/1 A4/.5 G4/.5 E4/.5 F4/2.5',
+    5: 'R/1 G4/.5 G4/1 E4/1 F4/1.5',
+    6: 'R/1 G4/.5 F4/.5 E4/.5 E4/.5 F4/.5 D4/1.5',
+    7: 'R/1 F4/.5 F4/1 D4/1 E4/1.5',
+    8: 'R/1 F4/.5 E4/.5 D4/.5 D4/2.5',
+    12: 'R/1 A4/.5 G4/.5 E4/.5 F4/1 F4/.5 G4/.5 E4/.5',
+    13: 'D4/1 F4/.5 G4/1 A4/1 A4/1.5',
+    16: 'R/1 A4/.5 G4/.5 E4/.5 F4/1 D4/.5 E4/.5 F4/.5',
+    17: 'G4/1 G4/.5 G4/1 E4/1 F4/1.5',
+}
+OK_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 12, 13, 2, 3, 16, 17, 6, 7, 8]
+OK_ROOT = ['D2', 'G2', 'F2', 'D2', 'C2', 'A2', 'G2', 'D2', 'D2', 'G2', 'F2', 'A2', 'D2', 'G2', 'F2', 'A2', 'C2', 'A2', 'G2', 'D2']
+
+# ---------------- Çökertme ----------------
+# Kaynak nota: 4/4, Sol majör donanım (fa diyez), Muğla (Bodrum-Milas). Fa naturel yerleri korunmuştur.
+# Form: 1-4, 1-3+5, 6-9, 6-8+10, 11-14, 11-13+koda.
+CK = {
+    1: 'B4/.5 B4/.5 C5/.5 B4/.5 A4/1 E5/1',
+    2: 'D5/.5 C5/.5 B4/.5 A4/.5 G4/.5 A4/.5 B4/1',
+    3: 'G4/.5 A4/1 B4/.5 G4/.5 F4/.5 F4/.5 E4/.5',
+    4: 'B4/1.5 B4/.5 B4/.5 A4/.5 B4/1',
+    5: 'E4/1 R/.5 G5/.5 F#5/.5 A5/.5 G5/1',
+    6: 'G5/.5 G5/1 F#5/.5 F#5/.5 E5/.5 E5/1',
+    7: 'D5/.5 E5/.5 E5/.5 D5/.5 C5/.5 B4/.5 A4/1',
+    8: 'C#5/.5 D5/.5 E5/.5 F#5/.5 D5/1 F#5/.5 E5/.5',
+    9: 'E5/1.5 G5/.5 F#5/.25 G5/.25 A5/.25 F#5/.25 G5/1',
+    10: 'E5/2 E5/.5 D5/.5 C5/.5 B4/.5',
+    11: 'B4/.5 B4/1 C5/.5 A4/.5 A4/.5 E5/.5 E5/.5',
+    13: 'G4/.5 A4/.5 A4/.5 B4/.5 G4/.5 F4/.5 F4/.5 E4/.5',
+    14: 'B4/2 R/2',
+    16: 'E4/2 R/2',
+}
+CK[12] = CK[2]
+CK_ORDER = [1, 2, 3, 4, 1, 2, 3, 5, 6, 7, 8, 9, 6, 7, 8, 10, 11, 12, 13, 14, 11, 12, 13, 16]
+CK_HARM = {1: ('Am', 'E'), 2: ('G', 'E'), 3: ('F', 'F'), 4: ('E', 'E'), 5: ('Em', 'Em'), 6: ('Em', 'Em'),
+           7: ('D', 'Am'), 8: ('A', 'D'), 9: ('Em', 'Em'), 10: ('Em', 'Am'), 11: ('Am', 'Am'), 12: ('G', 'E'),
+           13: ('F', 'F'), 14: ('E', 'E'), 16: ('E', 'E')}
+CK_CHORDS = {'Am': ('A2', ['A3', 'C4', 'E4']), 'E': ('E2', ['G#3', 'B3', 'E4']), 'Em': ('E2', ['G3', 'B3', 'E4']),
+             'G': ('G2', ['G3', 'B3', 'D4']), 'F': ('F2', ['F3', 'A3', 'C4']), 'D': ('D2', ['F#3', 'A3', 'D4']),
+             'A': ('A2', ['A3', 'C#4', 'E4'])}
+
+
+def lh_44_chords(notes, s, pair):
+    """4/4: her yarım ölçüde bas (1. vuruş) + akor (2. vuruş)."""
+    for half, name in enumerate(pair):
+        root, tri = CK_CHORDS[name]
+        t = s + half * 2
+        notes.append(dict(t=t, d=1, m=midi(root), v=0.5))
+        for x in tri:
+            notes.append(dict(t=t + 1, d=0.9, m=midi(x), v=0.32))
+
+
 if __name__ == '__main__':
     data = {
         'uskudar': build([bar(U[i]) for i in U_ORDER], [U_CHORD[i] for i in U_ORDER], 2, lh_24, 0.5, 80,
                          ['G2', 'G3', 'Bb3', 'D4', 'G4']),
         'canakkale': build([bar(C[i]) for i in C_ORDER], [C_ROOT[i] for i in C_ORDER], 4, lh_44, 0.5, 76,
                            ['A2', 'E3', 'A3', 'E4', 'A4']),
+        'sari-gelin': build([bar(SG[i]) for i in SG_ORDER], SG_ROOT, 5, lh_108, 0.5, 84,
+                            ['A2', 'E3', 'A3', 'C4', 'E4']),
+        'odam-kirec': build([bar(OK[i]) for i in OK_ORDER], OK_ROOT, 5, lh_108, 0.5, 92,
+                            ['D2', 'A2', 'D3', 'F3', 'A3', 'D4']),
+        'cokertme': build([bar(CK[i]) for i in CK_ORDER], [CK_HARM[i] for i in CK_ORDER], 4, lh_44_chords, 0.5, 88,
+                          ['E2', 'B2', 'E3', 'G#3', 'B3', 'E4']),
     }
     for k, d in data.items():
         last = d['tiles'][-1]
