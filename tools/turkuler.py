@@ -53,7 +53,7 @@ def build(bars, chords, meter, lh, tile_beat, bpm, ending):
         accent = 1 if downbeat and len(at) >= 2 else 0
         tiles.append([round(s, 3), round(nxt - s, 3), accent,
                       [[n['m'], round(n['t'] - s, 3), round(n['d'], 3), round(n['v'], 2)] for n in chunk]])
-    return dict(bpm=bpm, tileBeat=tile_beat, tiles=tiles)
+    return dict(bpm=bpm, tileBeat=tile_beat, meter=meter, tiles=tiles)
 
 
 # ---------------- Üsküdar'a Gider İken (Kâtibim) ----------------

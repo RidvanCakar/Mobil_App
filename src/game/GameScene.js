@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
-import { playChunk, playMidi } from './audio.js';
+import { playChunk, playMidi } from '../audio.js';
+import { ConcertState } from './concert.js';
+import { Crowd } from './Crowd.js';
 
 const W = 720;
 let H = 1280; // gerçek yükseklik ekran oranına göre create() içinde ayarlanır
 const LANES = 4;
 const LANE_W = W / LANES;
 const SLOT = 240; // bir "karo birimi"nin yüksekliği
+const CROWD_H = 340; // konser modunda üstteki seyirci şeridinin yüksekliği
 const GOLD = 0xe8c26a;
 const RED = 0xd9534f;
 const SERIF = 'Georgia, "Times New Roman", serif';
@@ -18,7 +21,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   init(data) {
-    this.cfg = data; // { song, diff, onEnd, onExit }
+    // { song, diff, onEnd, onExit, concert?: { venue }, labels?: { [şarkıId]: başlık } }
+    this.cfg = data;
     this.track = data.song.create();
     this.diff = data.diff;
   }
@@ -54,7 +58,18 @@ export class GameScene extends Phaser.Scene {
       this.add.rectangle(i * LANE_W + LANE_W / 2, H / 2, LANE_W, H, GOLD, 0).setDepth(1)
     );
 
-    this.createHud();
+    if (this.cfg.concert) {
+      // Konser modu: canlar yerine coşku metresi, üstte canlı seyirci
+      const venue = this.cfg.concert.venue;
+      this.concert = new ConcertState({ crowdSize: venue.crowd, missScale: this.cfg.concert.missScale ?? 1 });
+      this.crowd = new Crowd(this, venue, { width: W, height: CROWD_H, depth: 4 });
+      this.crowd.setMood(this.concert.mood);
+      this.createConcertHud();
+    } else {
+      this.concert = null;
+      this.crowd = null;
+      this.createHud();
+    }
     this.updateHud();
 
     // İlk karo: alt kenarı ekranın alt kısmında, dokununca oyun başlar
@@ -146,9 +161,99 @@ export class GameScene extends Phaser.Scene {
     if (this.track.total === Infinity) this.progressBar.setVisible(false);
   }
 
+  createConcertHud() {
+    const venue = this.cfg.concert.venue;
+    const back = this.add.circle(52, 46, 30, 0x151821, 0.9).setStrokeStyle(2, 0x2c3140).setDepth(8);
+    this.add.text(52, 46, '✕', { fontFamily: SANS, fontSize: '26px', color: '#c9cbd6' }).setOrigin(0.5).setDepth(9);
+    back.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.cfg.onExit());
+
+    const stroke = { stroke: '#000000', strokeThickness: 6 };
+    this.add.text(W / 2, 32, this.cfg.song.title, { fontFamily: SERIF, fontSize: '26px', color: '#f3e3b5', ...stroke }).setOrigin(0.5).setDepth(8);
+    this.add.text(W / 2, 62, venue.name.toUpperCase(), { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: '#e8c26a', ...stroke }).setOrigin(0.5).setDepth(8);
+
+    // coşku metresi
+    const bx = 110, bw = W - 150, by = 98;
+    this.add.text(bx - 14, by, 'COŞKU', { fontFamily: SANS, fontSize: '16px', fontStyle: 'bold', color: '#ffffff', ...stroke }).setOrigin(1, 0.5).setDepth(8);
+    this.add.rectangle(bx, by, bw, 16, 0x000000, 0.55).setOrigin(0, 0.5).setStrokeStyle(2, 0xffffff, 0.35).setDepth(8);
+    this.hypeFill = this.add.rectangle(bx + 2, by, 0, 12, 0xe8c26a).setOrigin(0, 0.5).setDepth(8);
+    this.hypeMax = bw - 4;
+    this.hypeIcon = this.add.text(bx + bw + 6, by, '🔥', { fontSize: '24px' }).setOrigin(0, 0.5).setDepth(8);
+
+    this.scoreText = this.add
+      .text(W / 2, CROWD_H + 56, '0', { fontFamily: SERIF, fontSize: '72px', fontStyle: 'bold', color: '#e8c26a', stroke: '#000000', strokeThickness: 8 })
+      .setOrigin(0.5)
+      .setDepth(6);
+    this.comboText = this.add
+      .text(W / 2, CROWD_H + 112, '', { fontFamily: SANS, fontSize: '24px', color: '#f4f1ea', stroke: '#000000', strokeThickness: 5 })
+      .setOrigin(0.5)
+      .setDepth(6);
+    this.livesText = null;
+    this.add.rectangle(W / 2, 4, W, 8, 0x1c1f29).setDepth(9);
+    this.progressBar = this.add.rectangle(0, 4, 0, 8, GOLD).setOrigin(0, 0.5).setDepth(9);
+  }
+
+  hypeColor(h) {
+    if (h >= 85) return 0xff5a36;
+    if (h >= 60) return 0xffb13b;
+    if (h >= 30) return 0xe8c26a;
+    return 0x7f8ba3;
+  }
+
+  handleConcert(events) {
+    if (!this.concert) return;
+    for (const e of events) this.crowd.react(e);
+    this.crowd.setMood(this.concert.mood);
+  }
+
+  concertMiss({ lane, y, tile }) {
+    if (this.time.now < this.invulnUntil) {
+      if (tile) this.missGroup(tile.group);
+      return;
+    }
+    this.invulnUntil = this.time.now + 400;
+    this.handleConcert(this.concert.miss(tile ? 'tile' : 'wrong'));
+    if (this.concert.failed) {
+      this.fail({ lane, y, tile });
+      return;
+    }
+    this.cameras.main.shake(100, 0.003);
+    playMidi(40, 0.6, 0.3);
+    if (tile) {
+      this.missGroup(tile.group);
+    } else {
+      this.misses++;
+      this.combo = 0;
+      const wrong = this.add
+        .rectangle(lane * LANE_W + LANE_W / 2, Math.max(CROWD_H + SLOT / 2, y), LANE_W - 10, SLOT - 8, RED, 0.85)
+        .setDepth(3);
+      this.tweens.add({ targets: wrong, alpha: 0, duration: 450, onComplete: () => wrong.destroy() });
+      this.updateHud();
+    }
+  }
+
+  showLabel(id) {
+    const title = this.cfg.labels?.[id];
+    if (!title) return;
+    const y = (this.concert ? CROWD_H : 200) + 190;
+    const t = this.add
+      .text(W / 2, y, title, { fontFamily: SERIF, fontSize: '44px', fontStyle: 'bold', color: '#ffe8a8', stroke: '#000000', strokeThickness: 8, align: 'center', wordWrap: { width: W - 60 } })
+      .setOrigin(0.5)
+      .setDepth(9)
+      .setAlpha(0)
+      .setScale(0.8);
+    this.tweens.add({ targets: t, alpha: 1, scale: 1, duration: 220, ease: 'Back.Out' });
+    this.tweens.add({ targets: t, alpha: 0, y: y - 40, delay: 1600, duration: 500, onComplete: () => t.destroy() });
+  }
+
   updateHud() {
     this.scoreText.setText(String(this.score));
-    if (Number.isFinite(this.diff.lives)) {
+    if (this.concert) {
+      const h = this.concert.hype;
+      this.hypeFill.width = (this.hypeMax * h) / 100;
+      this.hypeFill.fillColor = this.hypeColor(h);
+      this.hypeIcon.setAlpha(h >= 60 ? 1 : 0.35);
+    }
+    if (this.livesText && Number.isFinite(this.diff.lives)) {
       const full = '♥'.repeat(Math.max(0, this.lives));
       const empty = '♡'.repeat(Math.max(0, this.diff.lives - this.lives));
       this.livesText.setText(full + empty);
@@ -176,7 +281,7 @@ export class GameScene extends Phaser.Scene {
     if (isDouble) this.lastDouble = this.nextEvent;
     const count = isDouble ? 2 : 1;
     const lanes = this.pickLanes(count);
-    const group = { idx: this.nextEvent, tiles: [], remaining: count, notes: ev.notes, played: false };
+    const group = { idx: this.nextEvent, tiles: [], remaining: count, notes: ev.notes, played: false, label: ev.label };
     const y = this.spawnY - h / 2;
 
     lanes.forEach((lane) => {
@@ -245,7 +350,8 @@ export class GameScene extends Phaser.Scene {
 
     if (tile) {
       const bottom = tile.y + tile.h / 2;
-      const windowTop = this.diff.wide ? 0 : H * 0.28; // karo yeterince aşağı inmiş mi?
+      // karo yeterince aşağı inmiş mi? (konserde seyircinin arkasındaki karolara dokunulamaz)
+      const windowTop = this.diff.wide ? (this.concert ? CROWD_H - 60 : 0) : H * 0.28;
       if (bottom >= windowTop) this.hitTile(tile, key);
       return;
     }
@@ -256,10 +362,12 @@ export class GameScene extends Phaser.Scene {
     // Boş şeride dokunuldu
     if (this.diff.wide || this.diff.noFail) {
       this.combo = 0;
+      if (this.concert) this.concert.combo = 0;
       this.updateHud();
       return;
     }
-    this.loseLife({ lane, y });
+    if (this.concert) this.concertMiss({ lane, y });
+    else this.loseLife({ lane, y });
   }
 
   hitTile(t, key) {
@@ -269,6 +377,8 @@ export class GameScene extends Phaser.Scene {
       // Karonun müzik parçası: ezgi + eşlik, gerçek ritmiyle
       playChunk(g.notes, this.secPerBeat);
       g.played = true;
+      if (g.label) this.showLabel(g.label);
+      if (this.concert) this.handleConcert(this.concert.hit());
     }
     this.score += 1;
     this.combo++;
@@ -316,6 +426,7 @@ export class GameScene extends Phaser.Scene {
     hd.ended = true;
     this.score += 2;
     this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+2 Tam!', '#e8c26a');
+    if (this.concert) this.handleConcert(this.concert.holdComplete());
     hd.tile.setFillStyle(GOLD, 1);
     this.tweens.add({ targets: [hd.tile, hd.fill], alpha: 0, duration: 250 });
     this.updateHud();
@@ -394,6 +505,7 @@ export class GameScene extends Phaser.Scene {
       this.state = 'over';
       this.updateHud();
       this.time.delayedCall(1600, () => this.finish(true)); // son akor tınlasın
+      if (this.crowd) this.time.delayedCall(900, () => this.crowd.finale(this.concert.summary(true)));
     }
   }
 
@@ -434,10 +546,19 @@ export class GameScene extends Phaser.Scene {
         .setDepth(3);
       this.tweens.add({ targets: wrong, alpha: 0.3, yoyo: true, repeat: 3, duration: 140 });
     }
-    this.time.delayedCall(1100, () => this.finish(false));
+    this.time.delayedCall(this.concert ? 1900 : 1100, () => this.finish(false));
   }
 
   finish(won) {
+    if (won && this.concert) {
+      // Seyirci alkışını izlemek için sonucu biraz geciktir
+      this.time.delayedCall(1800, () => this.emitEnd(won));
+      return;
+    }
+    this.emitEnd(won);
+  }
+
+  emitEnd(won) {
     const total = this.track.total;
     this.cfg.onEnd({
       won,
@@ -446,6 +567,7 @@ export class GameScene extends Phaser.Scene {
       maxCombo: this.maxCombo,
       misses: this.misses,
       livesLeft: this.lives,
+      concert: this.concert ? this.concert.summary(won) : null,
       progress: total === Infinity ? null : Math.round((Math.min(this.current, total) / total) * 100),
     });
   }
@@ -458,6 +580,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    if (this.crowd) this.crowd.update(delta);
     if (this.state !== 'playing') return;
     const dy = (this.speed * delta) / 1000;
     for (const t of this.tiles) this.moveTile(t, dy);
@@ -470,6 +593,7 @@ export class GameScene extends Phaser.Scene {
     const missed = group.tiles.find((t) => !t.hit && t.y - t.h / 2 > H - SLOT * 0.35);
     if (!missed) return;
     if (this.diff.noFail) this.missGroup(group);
+    else if (this.concert) this.concertMiss({ lane: missed.lane, tile: missed });
     else this.loseLife({ lane: missed.lane, tile: missed });
   }
 }

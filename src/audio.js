@@ -184,3 +184,9 @@ export function stopAll() {
   }
   pending = [];
 }
+
+/** Diğer ses modülleri (seyirci sesleri) için ortak ses bağlamı. Ses kapalıysa null. */
+export function getAudioOut() {
+  if (!ctx || muted) return null;
+  return { ctx, master };
+}

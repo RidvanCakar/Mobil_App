@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CITIES, FINAL } from '../src/tour/cities.js';
+import { CITY_XY } from '../src/tour/turkeyMap.js';
+import { VENUES } from '../src/game/venues.js';
+import { SONGS } from '../src/songs.js';
+import * as P from '../src/tour/progress.js';
+import { buildMedleyTiles } from '../src/tour/medley.js';
+import { TURKU_DATA } from '../src/turkuData.js';
+
+const songIds = new Set(SONGS.map((s) => s.id));
+
+test('her durağın şarkıları, mekânı ve harita konumu var', () => {
+  for (const c of CITIES) {
+    assert.ok(VENUES[c.venue], `mekân yok: ${c.venue}`);
+    assert.ok(CITY_XY[c.id], `konum yok: ${c.id}`);
+    assert.ok(c.songs.length > 0);
+    for (const s of c.songs) assert.ok(songIds.has(s), `şarkı yok: ${s}`);
+    assert.ok(c.level.mult > 0);
+    assert.ok(c.fact.length > 20);
+  }
+  for (const s of FINAL.songs) assert.ok(TURKU_DATA[s], `final türküsü yok: ${s}`);
+});
+
+test('zorluk turne boyunca azalmaz', () => {
+  for (let i = 1; i < CITIES.length; i++) assert.ok(CITIES[i].level.mult >= CITIES[i - 1].level.mult);
+});
+
+test('ilk durak açık, diğerleri kilitli', () => {
+  const p = P.emptyProgress();
+  assert.equal(P.unlockedCount(p), 1);
+  assert.equal(P.isCityUnlocked(p, 0), true);
+  assert.equal(P.isCityUnlocked(p, 1), false);
+  assert.equal(P.finalUnlocked(p), false);
+});
+
+test('konser tamamlanınca sonraki durak açılır, kartpostal kazanılır', () => {
+  const p0 = P.emptyProgress();
+  const { progress, changes } = P.recordResult(p0, 'mugla', 'cokertme', { stars: 2, attendancePct: 88, score: 120 });
+  assert.equal(changes.newCity.id, 'eskisehir');
+  assert.equal(changes.postcard.id, 'mugla');
+  assert.equal(P.unlockedCount(progress), 2);
+  assert.equal(p0.results['mugla/cokertme'], undefined, 'orijinal değişmemeli');
+});
+
+test('başarısız konser (0 yıldız) kilit açmaz', () => {
+  const { progress, changes } = P.recordResult(P.emptyProgress(), 'mugla', 'cokertme', { stars: 0, attendancePct: 30, score: 10 });
+  assert.equal(changes.newCity, null);
+  assert.equal(P.unlockedCount(progress), 1);
+});
+
+test('en iyi sonuç saklanır', () => {
+  let { progress } = P.recordResult(P.emptyProgress(), 'mugla', 'cokertme', { stars: 3, attendancePct: 100, score: 200 });
+  ({ progress } = P.recordResult(progress, 'mugla', 'cokertme', { stars: 1, attendancePct: 60, score: 50 }));
+  assert.deepEqual(progress.results['mugla/cokertme'], { stars: 3, attendancePct: 100, score: 200 });
+});
+
+test('Ankara\'da bir eser yeter ama kartpostal için hepsi gerekir', () => {
+  let p = P.emptyProgress();
+  for (const id of ['mugla', 'eskisehir']) {
+    const c = CITIES.find((x) => x.id === id);
+    ({ progress: p } = P.recordResult(p, id, c.songs[0], { stars: 1 }));
+  }
+  const r = P.recordResult(p, 'ankara', 'fur-elise', { stars: 2 });
+  assert.equal(r.changes.newCity.id, 'kastamonu');
+  assert.equal(r.changes.postcard, null);
+});
+
+test('bütün duraklar bitince final açılır', () => {
+  let p = P.emptyProgress();
+  let last;
+  for (const c of CITIES) last = P.recordResult(p, c.id, c.songs[0], { stars: 1 }), (p = last.progress);
+  assert.equal(last.changes.finalUnlocked, true);
+  assert.equal(P.finalUnlocked(p), true);
+  const t = P.totals(p);
+  assert.equal(t.citiesCleared, CITIES.length);
+  assert.equal(t.stars, CITIES.length);
+});
+
+test('bozuk kayıt güvenle sıfırlanır', () => {
+  assert.deepEqual(P.sanitize(null), P.emptyProgress());
+  assert.deepEqual(P.sanitize({ v: 99 }), P.emptyProgress());
+  assert.deepEqual(P.sanitize('x'), P.emptyProgress());
+});
+
+test('potpuri: zaman sıralı, süre makul, notalar kesim içinde', () => {
+  const tiles = buildMedleyTiles(FINAL.songs);
+  assert.ok(tiles.length > 100);
+  for (let i = 1; i < tiles.length; i++) {
+    assert.ok(tiles[i].t >= tiles[i - 1].t - 1e-9, `sıra bozuk ${i}`);
+    assert.ok(Math.abs(tiles[i - 1].t + tiles[i - 1].d - tiles[i].t) < 1e-6, `boşluk/çakışma ${i}`);
+  }
+  for (const t of tiles) for (const [, off, dur] of t.notes) assert.ok(off >= 0 && dur > 0);
+  const labels = tiles.filter((t) => t.label).map((t) => t.label);
+  assert.deepEqual(labels, FINAL.songs);
+  const last = tiles[tiles.length - 1];
+  const secs = ((last.t + last.d) * 60) / 90;
+  assert.ok(secs > 70 && secs < 130, `potpuri süresi ${secs.toFixed(0)} sn`);
+});
+
+test('final yıldızları toplama eklenir', () => {
+  let p = P.emptyProgress();
+  for (const c of CITIES) p = P.recordResult(p, c.id, c.songs[0], { stars: 1, attendancePct: 80, score: 10 }).progress;
+  const before = P.totals(p).stars;
+  p = P.recordResult(p, FINAL.id, FINAL.id, { stars: 3, attendancePct: 100, score: 500 }).progress;
+  assert.equal(P.totals(p).stars, before + 3);
+});

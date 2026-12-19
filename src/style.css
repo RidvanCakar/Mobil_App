@@ -236,3 +236,144 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cat-head { margin: 6px 2px 0; font-size: 11px; letter-spacing: 0.16em; color: var(--muted); font-weight: 600; }
 .cat-head:first-child { margin-top: 0; }
 .badge.red { color: #f08a7a; background: rgba(240, 138, 122, 0.12); }
+
+/* ---------- Anadolu Turnesi ---------- */
+.tab { font-size: 15px; gap: 6px; }
+.tour-panel { overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #6b5a33 transparent; }
+.tour-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--border);
+}
+.chip b { font-size: 15px; color: var(--text); white-space: nowrap; }
+.chip span { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; }
+.chip-btn { cursor: pointer; }
+.chip-btn:hover { border-color: #3a3f4f; }
+.gold-chip { border-color: var(--gold); background: rgba(232, 194, 106, 0.1); }
+
+.map-wrap {
+  flex: none; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(90% 120% at 50% 40%, #12213a 0%, #0a1020 70%);
+  border: 1px solid var(--border);
+}
+.tour-map { display: block; width: 100%; height: auto; }
+.tour-map .land { stroke: #3a4560; stroke-width: 1.5; }
+.tour-map .route { fill: none; stroke: #5c6680; stroke-width: 4; stroke-dasharray: 12 12; stroke-linecap: round; }
+.tour-map .route-done { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(232, 194, 106, 0.6)); }
+.pin { cursor: pointer; }
+.pin-hit { fill: transparent; }
+.pin-halo { fill: rgba(232, 194, 106, 0.18); }
+.pin-dot { fill: #2b3142; stroke: #6a7390; stroke-width: 2.5; }
+.pin-icon { font-size: 22px; font-weight: 700; text-anchor: middle; fill: #c7cad6; pointer-events: none; }
+.pin-label { font-size: 30px; font-weight: 700; text-anchor: middle; fill: #c7cad6; paint-order: stroke; stroke: #0a1020; stroke-width: 7px; pointer-events: none; }
+.pin.locked .pin-halo { fill: transparent; }
+.pin.locked .pin-label { fill: #5d6478; }
+.pin.locked .pin-icon { font-size: 18px; }
+.pin.open .pin-dot { fill: var(--gold); stroke: #fff3c9; }
+.pin.open .pin-icon { fill: #2a1f08; }
+.pin.open .pin-halo { animation: pinPulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pin.cleared .pin-dot, .pin.complete .pin-dot { fill: #3d8f6e; stroke: #b8f0d4; }
+.pin.cleared .pin-icon, .pin.complete .pin-icon { fill: #fff; }
+.pin.sel .pin-dot { stroke: #fff; stroke-width: 4; }
+.pin.sel .pin-label { fill: #fff; }
+@keyframes pinPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.4; } }
+.bus rect:first-child { fill: #d94f3a; stroke: #fff; stroke-width: 2; }
+.bus-win { fill: #cfe9ff; }
+.bus-wheel { fill: #1a1a1a; stroke: #888; stroke-width: 1.5; }
+
+.city-list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px; }
+.city-card {
+  padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+  border-left: 4px solid var(--venue, #3a3f4f);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.city-card.sel { box-shadow: 0 0 0 1px var(--gold), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.city-card.locked { opacity: 0.55; border-left-color: #2c3140; }
+.city-head { display: flex; align-items: center; gap: 12px; }
+.city-num {
+  width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; color: #2a1f08; background: linear-gradient(145deg, var(--gold-1), var(--gold-2));
+}
+.city-card.locked .city-num { background: #252a36; color: #8a8fa3; font-size: 14px; }
+.city-card.cleared .city-num, .city-card.complete .city-num { background: linear-gradient(145deg, #6fd3a5, #3d8f6e); color: #fff; }
+.city-info { min-width: 0; }
+.city-info h3 { margin: 0; font-family: var(--serif); font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; }
+.city-info p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+.lvl { color: var(--gold); font-weight: 600; }
+.stamp { font-size: 14px; color: #6fd3a5; }
+.city-lock { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.tour-songs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.tour-song {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 10px 10px 14px; border-radius: 12px;
+  background: var(--card-2); border: 1px solid var(--border);
+}
+.tour-song:hover { border-color: #3a3f4f; }
+.tour-song:active { transform: scale(0.985); }
+.ts-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ts-title { font-family: var(--serif); font-size: 17px; color: #fff; }
+.ts-meta { font-size: 11.5px; color: var(--muted); }
+.mini-stars { white-space: nowrap; letter-spacing: 1px; }
+.mini-stars i { font-style: normal; color: #2c3140; font-size: 15px; }
+.mini-stars i.on { color: var(--gold); }
+.play.sm { width: 38px; height: 38px; }
+.play.sm svg { width: 16px; height: 16px; }
+
+.final-card {
+  padding: 18px; border-radius: 18px; text-align: center;
+  background: linear-gradient(160deg, #2a2112, #151720 70%); border: 1px solid #5b4a24;
+}
+.final-card.locked { opacity: 0.6; background: var(--card); border-color: var(--border); }
+.final-title { font-family: var(--serif); font-size: 20px; color: #f3e3b5; }
+.final-card p { margin: 6px 0 12px; font-size: 13px; color: #b8b2a0; }
+.final-card.locked p { margin-bottom: 0; }
+.final-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.final-btn .mini-stars i { color: rgba(42, 31, 8, 0.3); }
+.final-btn .mini-stars i.on { color: #2a1f08; }
+
+.res-notes { display: flex; flex-direction: column; gap: 6px; margin: -6px 0 16px; }
+.res-note {
+  font-size: 13px; line-height: 1.4; color: #d9d4c4; text-align: left;
+  padding: 9px 12px; border-radius: 10px; background: rgba(232, 194, 106, 0.08); border: 1px solid rgba(232, 194, 106, 0.18);
+}
+.res-note b { color: var(--gold); }
+
+.toast {
+  position: fixed; left: 50%; top: calc(18px + env(safe-area-inset-top)); z-index: 30;
+  transform: translate(-50%, -20px); opacity: 0; transition: all 0.35s;
+  padding: 10px 18px; border-radius: 999px; font-weight: 700;
+  background: linear-gradient(145deg, var(--gold-1), var(--gold-2)); color: #2a1f08;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* Kartpostallar */
+.pc-modal { width: min(94vw, 460px); max-height: 86dvh; display: flex; flex-direction: column; }
+.pc-body { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin: 14px 0; padding-right: 2px; }
+.postcard {
+  display: flex; gap: 12px; padding: 14px; border-radius: 10px; text-align: left;
+  background: #f3ead6; color: #3a2e1c;
+  border: 6px solid #fffaf0; outline: 1px solid #d8c9a6;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.pc-left { flex: 1; min-width: 0; border-right: 1px dashed #b9a77f; padding-right: 12px; }
+.pc-greet { font-family: var(--serif); font-style: italic; font-size: 14px; color: #7a6540; }
+.pc-city { font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--pc); filter: brightness(0.7) saturate(1.3); line-height: 1.1; }
+.pc-region { font-size: 11px; letter-spacing: 0.08em; color: #8a7550; margin-top: 2px; }
+.pc-fact { font-family: var(--serif); font-size: 13px; line-height: 1.45; margin: 8px 0 0; color: #4a3c26; }
+.pc-right { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; }
+.pc-stamp {
+  width: 66px; height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--pc); border: 3px dashed #fffaf0; outline: 2px solid var(--pc); transform: rotate(4deg);
+}
+.pc-stamp span { font-size: 28px; }
+.pc-stamp small { font-size: 8px; font-weight: 800; letter-spacing: 0.06em; color: #2a1f08; }
+.pc-stars .mini-stars i { font-size: 11px; color: #cdbf9e; }
+.pc-stars .mini-stars i.on { color: #b8862a; }
+.postcard.empty {
+  flex-direction: column; align-items: center; gap: 4px; padding: 16px;
+  background: transparent; color: var(--muted); border: 2px dashed #2c3140; outline: none; box-shadow: none;
+}
+.postcard.empty span { font-size: 22px; opacity: 0.5; }
+.postcard.empty b { color: #a9aec0; }
+.postcard.empty small { font-size: 11px; }

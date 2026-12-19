@@ -19,17 +19,23 @@
       </header>
 
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-mode="tiles" role="tab">
+        <button class="tab active" data-mode="tour" role="tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          Turne
+        </button>
+        <button class="tab" data-mode="tiles" role="tab">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="3.5" height="16" rx="1"/><rect x="10.25" y="4" width="3.5" height="16" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>
-          Konser Karoları
+          Serbest
         </button>
         <button class="tab" data-mode="piano" role="tab">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke-width="2"/></svg>
-          Kuyruklu Piyano
+          Piyano
         </button>
       </nav>
 
-      <section id="tilesPanel" class="panel">
+      <section id="tourPanel" class="panel tour-panel"></section>
+
+      <section id="tilesPanel" class="panel hidden">
         <div class="section-head">
           <h2>TEMPO &amp; HASSASİYET</h2>
           <span id="diffHint" class="hint"></span>
@@ -60,15 +66,24 @@
         <p id="resSong" class="muted"></p>
         <div id="resNew" class="new-record hidden">Yeni rekor!</div>
         <div class="stats">
-          <div><span>Skor</span><b id="resScore"></b></div>
-          <div><span>En iyi</span><b id="resBest"></b></div>
-          <div><span>En uzun kombo</span><b id="resCombo"></b></div>
+          <div><span id="resScoreLabel">Skor</span><b id="resScore"></b></div>
+          <div><span id="resBestLabel">En iyi</span><b id="resBest"></b></div>
+          <div><span id="resComboLabel">En uzun kombo</span><b id="resCombo"></b></div>
           <div><span id="resExtraLabel"></span><b id="resExtra"></b></div>
         </div>
+        <div id="resNotes" class="res-notes hidden"></div>
         <div class="modal-actions">
           <button id="resMenu" class="btn ghost">Menüye Dön</button>
           <button id="resRetry" class="btn gold-btn">Tekrar Çal</button>
         </div>
+      </div>
+    </div>
+
+    <div id="postcards" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card pc-modal">
+        <h2 id="pcTitle">Kartpostallar</h2>
+        <div id="pcBody" class="pc-body"></div>
+        <button id="pcClose" class="btn gold-btn">Tamam</button>
       </div>
     </div>
 
@@ -81,6 +96,7 @@
           Canon in D — CC BY 4.0, Jim Paterson'ın çalışması temel alınarak.</p>
         <p><b>Türküler:</b> Anonim halk ezgileri (Üsküdar'a Gider İken, Çanakkale İçinde, Sarı Gelin, Çökertme,
           Odam Kireç Tutmuyor). Ezgiler nota kaynaklarından aktarıldı; piyano eşlikleri bu oyun için düzenlendi.</p>
+        <p><b>Harita:</b> Natural Earth (kamu malı), world-atlas paketi üzerinden.</p>
         <p>Bestelerin tamamı telif süresi dolmuş klasik eserlerdir.</p>
         <button id="creditsClose" class="btn gold-btn">Tamam</button>
       </div>
