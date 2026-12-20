@@ -5,5 +5,8 @@ export const CITY_COORDS = {
   ankara: [39.933, 32.86],
   kastamonu: [41.376, 33.776],
   erzurum: [39.904, 41.268],
+  sivas: [39.748, 37.017],
+  van: [38.501, 43.373],
+  kahramanmaras: [37.585, 36.937],
   istanbul: [41.008, 28.978],
 };

@@ -205,6 +205,84 @@ def lh_44_chords(notes, s, pair):
             notes.append(dict(t=t + 1, d=0.9, m=midi(x), v=0.32))
 
 
+def lh_root24(notes, s, root):
+    """2/4: 1. vuruş kök, 2. vuruş boş beşli."""
+    r = midi(root)
+    notes.append(dict(t=s, d=1, m=r, v=0.5))
+    notes.append(dict(t=s + 1, d=0.9, m=r + 7, v=0.34))
+    notes.append(dict(t=s + 1, d=0.9, m=r + 12, v=0.3))
+
+
+def lh_68(notes, s, root):
+    """6/8: iki noktalı dörtlük; kök, sonra beşli + oktav."""
+    r = midi(root)
+    notes.append(dict(t=s, d=1.5, m=r, v=0.5))
+    notes.append(dict(t=s + 1.5, d=1.4, m=r + 7, v=0.34))
+    notes.append(dict(t=s + 1.5, d=1.4, m=r + 12, v=0.3))
+
+
+# ---------------- O Yâr Gelir ----------------
+# Kaynak nota: 2/4, Van yöresi (notaya alan: Serhat Yıldız). İlk fa diyez yazılmış. Sadece ezgi alındı.
+# Yapı: 1-4 iki kez, 5-9 iki kez; tamamı iki tur.
+OY = {
+    1: 'F#5/.125 G5/.125 C5/.125 B4/.125 B4/.125 A4/.125 A4/.25 A4/.5 C5/.125 D5/.125 B4/.125 C5/.125',
+    2: 'B4/.25 A4/.25 A4/.25 D5/.25 A4/.5 E5/.5',
+    3: 'D5/.125 E5/.125 C5/.125 B4/.125 B4/.125 A4/.125 A4/.25 A4/.5 C5/.125 D5/.125 B4/.125 C5/.125',
+    4: 'B4/.25 A4/.25 A4/.25 D5/.25 A4/.5 A4/.25 A4/.25',
+    5: 'A4/.5 C5/.25 D5/.25 D5/.25 A4/.5 A4/.25',
+    6: 'C5/.25 D5/.5 D5/.25 D5/.25 A4/.5 A4/.25',
+    7: 'D5/.25 C5/.5 B4/.25 D5/.5 E5/.125 D5/.125 D5/.125 B4/.125',
+    8: 'C5/.25 B4/.5 A4/.25 C5/.5 D5/.125 B4/.125 C5/.125 B4/.125',
+    9: 'B4/.25 A4/.5 A4/.25 A4/.5 A4/.25 A4/.25',
+}
+OY_ORDER = ([1, 2, 3, 4] * 2 + [5, 6, 7, 8, 9] * 2) * 2
+OY_ROOT = {1: 'A2', 2: 'A2', 3: 'A2', 4: 'A2', 5: 'D2', 6: 'D2', 7: 'G2', 8: 'A2', 9: 'A2'}
+
+# ---------------- Akşam Olur Karanlığa Kalırsın ----------------
+# Kaynak nota: 6/8, Sivas (Divriği), notasyon: Musa Çetiner. Yapı: 1-10 iki kez, 11-13 iki kez, 14-23 iki kez.
+AK = {
+    1: 'C5/1 D5/.5 E5/.5 E5/1',
+    2: 'E5/1 E5/.5 E5/.5 E5/1',
+    3: 'E5/1 D5/.5 D5/1 C5/.5',
+    4: 'E5/2.5 R/.5',
+    5: 'E5/.5 D5/.5 E5/.5 D5/1 B4/.5',
+    6: 'C5/1 B4/.5 D5/1.5',
+    7: 'D5/.5 C5/.5 D5/.5 C5/1 B4/.5',
+    8: 'B4/1 A4/.5 C5/1.5',
+    9: 'C5/.5 B4/.5 C5/.5 B4/.5 A4/1',
+    10: 'A4/2.5 R/.5',
+    11: 'F#4/1 G4/.5 A4/.5 A4/1',
+    12: 'A4/.5 A4/1 A4/.5 G4/1',
+    13: 'C5/.5 B4/.5 C5/.5 A4/1.5',
+    16: 'E5/.5 E5/.5 D5/.5 D5/1 C5/.5',
+    18: 'E5/.5 D5/.5 E5/.5 D5/.5 D5/.5 B4/.5',
+    20: 'D5/.5 C5/.5 D5/.5 C5/.5 C5/.5 B4/.5',
+}
+AK[14] = AK[1]; AK[15] = AK[2]; AK[17] = AK[4]; AK[19] = AK[6]; AK[21] = AK[8]; AK[22] = AK[9]; AK[23] = AK[10]
+AK_ORDER = list(range(1, 11)) * 2 + [11, 12, 13] * 2 + list(range(14, 24)) * 2
+AK_ROOT = {1: 'A2', 2: 'A2', 3: 'A2', 4: 'E2', 5: 'E2', 6: 'G2', 7: 'G2', 8: 'A2', 9: 'E2', 10: 'A2',
+           11: 'D2', 12: 'D2', 13: 'A2', 14: 'A2', 15: 'A2', 16: 'A2', 17: 'E2', 18: 'E2', 19: 'G2',
+           20: 'G2', 21: 'A2', 22: 'E2', 23: 'A2'}
+
+# ---------------- Çeşmi Siyahım (İşte Gidiyorum Çeşmi Siyahım) ----------------
+# Kaynak nota: Kahramanmaraş (notaya alan: Serhat Yıldız), donanımda si bemol; bir yerde fa diyez yazılı.
+# Ölçüler 8'lik susla başlar. Yapı: 1-2, 3-8 iki kez, 9-14 iki kez.
+CS = {
+    1: 'R/.5 Bb4/.25 C5/.25 C5/.25 Bb4/.25 Bb4/.25 A4/.25 A4/.5 Bb4/.25 C5/.25 C5/.25 Bb4/.25 A4/.5',
+    2: 'R/.5 A4/.25 Bb4/.25 A4/.25 Bb4/.25 G4/.5 Bb4/.25 A4/.5 A4/.25 A4/.25 A4/.25 A4/.5',
+    3: 'R/.5 G5/.25 G5/.25 F#5/.25 F#5/.25 E5/.25 F#5/.25 G5/.5 A4/.25 A4/.25 A4/.25 A4/.25 A4/.5',
+    4: 'R/.5 C5/.25 D5/.25 E5/.25 E5/.25 D5/.5 D5/.25 E5/.5 F5/.25 F5/.25 E5/.25 D5/.5',
+    5: 'R/.5 C5/.25 D5/.25 D5/.25 D5/.25 C5/.5 C5/.25 D5/.5 E5/.25 E5/.25 D5/.25 C5/.5',
+    6: 'R/.5 Bb4/.25 C5/.25 C5/.25 Bb4/.25 C5/.5 Bb4/.25 C5/.5 D5/.25 D5/.25 C5/.25 Bb4/.5',
+    7: 'R/.5 A4/.25 Bb4/.25 Bb4/.25 Bb4/.25 A4/.5 A4/.25 Bb4/.5 C5/.25 C5/.25 Bb4/.25 A4/.5',
+    10: 'R/.5 C5/.25 D5/.25 D5/.5 D5/.25 C5/.25 D5/.25 E5/.25 E5/.5 D5/.5 C5/.5',
+}
+CS[8] = CS[2]; CS[9] = CS[3]; CS[11] = CS[6]; CS[12] = CS[7]; CS[13] = CS[2]; CS[14] = CS[3]
+CS_ORDER = [1, 2] + [3, 4, 5, 6, 7, 8] * 2 + [9, 10, 11, 12, 13, 14] * 2
+CS_ROOT = {1: 'A2', 2: 'A2', 3: 'G2', 4: 'C2', 5: 'D2', 6: 'G2', 7: 'A2', 8: 'A2', 9: 'G2', 10: 'C2',
+           11: 'G2', 12: 'A2', 13: 'A2', 14: 'A2'}
+
+
 if __name__ == '__main__':
     data = {
         'uskudar': build([bar(U[i]) for i in U_ORDER], [U_CHORD[i] for i in U_ORDER], 2, lh_24, 0.5, 80,
@@ -217,6 +295,12 @@ if __name__ == '__main__':
                             ['D2', 'A2', 'D3', 'F3', 'A3', 'D4']),
         'cokertme': build([bar(CK[i]) for i in CK_ORDER], [CK_HARM[i] for i in CK_ORDER], 4, lh_44_chords, 0.5, 88,
                           ['E2', 'B2', 'E3', 'G#3', 'B3', 'E4']),
+        'o-yar-gelir': build([bar(OY[i]) for i in OY_ORDER], [OY_ROOT[i] for i in OY_ORDER], 2, lh_root24, 0.5, 76,
+                             ['A2', 'E3', 'A3', 'C4', 'E4']),
+        'aksam-olur': build([bar(AK[i]) for i in AK_ORDER], [AK_ROOT[i] for i in AK_ORDER], 3, lh_68, 0.5, 104,
+                            ['A2', 'E3', 'A3', 'C4', 'E4']),
+        'cesmi-siyahim': build([bar(CS[i]) for i in CS_ORDER], [CS_ROOT[i] for i in CS_ORDER], 4, lh_44, 0.5, 96,
+                               ['A2', 'E3', 'A3', 'C4', 'E4']),
     }
     for k, d in data.items():
         last = d['tiles'][-1]
