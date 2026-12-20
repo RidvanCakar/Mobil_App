@@ -6,16 +6,19 @@ import { initPiano, setPianoActive } from './piano.js';
 import { load, save } from './storage.js';
 import { mountTour } from './ui/tourView.js';
 import { mountFreePlay } from './ui/freePlay.js';
+import { mountCareerBar } from './ui/careerBar.js';
+import { mountShop } from './ui/shopView.js';
 
 const $ = (id) => document.getElementById(id);
 
 const ICON_SOUND = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_MUTE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-const PANELS = { tour: 'tourPanel', tiles: 'tilesPanel', piano: 'pianoPanel' };
+const PANELS = { tour: 'tourPanel', tiles: 'tilesPanel', shop: 'shopPanel', piano: 'pianoPanel' };
 const FOOT = {
   tour: 'Durağa dokun · konserde seyirciyi coşkulu tut',
   tiles: 'Şeritlere dokun veya D F J K tuşları',
+  shop: 'Bilet gelirinle sahneni kişiselleştir',
   piano: 'Tuşlara dokun veya klavyeyle çal',
 };
 
@@ -52,7 +55,9 @@ loadPiano((p) => {
   $('loadState').textContent = p < 1 ? `Piyano yükleniyor %${Math.round(p * 100)}` : 'Salamander Piyano';
 });
 renderMute();
+mountCareerBar();
 mountTour($('tourPanel'));
+mountShop($('shopPanel'));
 mountFreePlay();
 initPiano($('pianoPanel'));
 setMode(load('mode', 'tour'));

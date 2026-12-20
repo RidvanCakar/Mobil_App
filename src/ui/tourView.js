@@ -17,6 +17,11 @@ import { loadProgress, saveProgress } from '../tour/store.js';
 import { concertParams, songById } from '../tour/concerts.js';
 import { startSession } from '../app/session.js';
 import { showResult } from './results.js';
+import { getCareer, setCareer } from '../app/careerState.js';
+import { applyConcert, hasFameFor, fameRequirement } from '../career/career.js';
+import { levelFor } from '../career/fame.js';
+import { showLevelUp } from './levelUp.js';
+import { tl, num } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -37,6 +42,7 @@ function routePath() {
 
 function cityState(c, i) {
   if (!isCityUnlocked(progress, i)) return 'locked';
+  if (!hasFameFor(getCareer(), c.id)) return 'fame';
   if (cityComplete(progress, c)) return 'complete';
   if (cityCleared(progress, c)) return 'cleared';
   return 'open';
@@ -53,7 +59,7 @@ function renderMap() {
         <circle class="pin-hit" r="46"/>
         <circle class="pin-halo" r="32"/>
         <circle class="pin-dot" r="21"/>
-        <text class="pin-icon" y="8">${state === 'locked' ? '🔒' : state === 'complete' ? '✉' : i + 1}</text>
+        <text class="pin-icon" y="8">${state === 'locked' ? '🔒' : state === 'fame' ? '★' : state === 'complete' ? '✉' : i + 1}</text>
         ${c.id === 'istanbul'
           ? `<text class="pin-label" x="-30" y="10" style="text-anchor:end">${esc(c.name)}</text>`
           : c.id === 'kastamonu'
@@ -111,6 +117,24 @@ function renderCityCard(c, i) {
         <p class="city-lock">${esc(prev.name)} durağında bir konseri tamamla, otobüs buraya gelsin.</p>
       </div>`;
   }
+  if (state === 'fame') {
+    // Rota açık ama ün yetmiyor: ne kadar eksik olduğunu ve nasıl kapatılacağını göster
+    const need = fameRequirement(c.id);
+    const have = getCareer().fame;
+    const lvl = levelFor(need);
+    return `
+      <div class="city-card fame-lock ${c.id === selected ? 'sel' : ''}" data-city="${c.id}">
+        <div class="city-head">
+          <div class="city-num">★</div>
+          <div class="city-info"><h3>${esc(c.name)}</h3><p>${VENUE_ICON[c.venue]} ${esc(venue.name)} · ${venue.crowd} kişi</p></div>
+        </div>
+        <div class="fame-need">
+          <div class="fn-row"><span>Organizatör en az <b>${num(need)} ün</b> istiyor${lvl.fame === need ? ` (${esc(lvl.name)})` : ''}</span><b>${num(have)} / ${num(need)}</b></div>
+          <div class="fn-track"><i style="width:${Math.round(Math.min(1, have / need) * 100)}%"></i></div>
+          <p>Önceki duraklarda daha çok yıldız al ya da diğer eserleri çal: her yeni rekor ün kazandırır.</p>
+        </div>
+      </div>`;
+  }
   const songs = c.songs
     .map((sid) => {
       const s = songById(sid);
@@ -140,14 +164,18 @@ function renderCityCard(c, i) {
 }
 
 function renderFinal() {
-  const open = finalUnlocked(progress);
+  const routeOpen = finalUnlocked(progress);
+  const fameOk = hasFameFor(getCareer(), FINAL.id);
+  const open = routeOpen && fameOk;
   const r = songResult(progress, FINAL.id, FINAL.id);
   const venue = VENUES[FINAL.venue];
   if (!open) {
     return `
       <div class="final-card locked">
         <div class="final-title">🏆 ${esc(FINAL.title)}</div>
-        <p>Altı durağın hepsinde en az bir konser tamamla. Final, İstanbul'daki ${esc(venue.name)}'nda.</p>
+        <p>${routeOpen
+          ? `Final için en az <b>${num(fameRequirement(FINAL.id))} ün</b> gerekiyor. Sende ${num(getCareer().fame)} var.`
+          : `Tüm duraklarda en az bir konser tamamla. Final, İstanbul'daki ${esc(venue.name)}'nda.`}</p>
       </div>`;
   }
   return `
@@ -321,7 +349,36 @@ function onConcertEnd(params, r) {
     notes.push(c.attendance < 0.95 ? '3 yıldız için seyircinin en az %95\'i sonuna kadar kalmalı.' : '3 yıldız için en fazla 2 hata yapabilirsin.');
   }
 
+  // Kariyer: ün ve bilet geliri
   const venue = params.concert.venue;
+  const before = getCareer();
+  const cr = applyConcert(before, {
+    cityId,
+    songId,
+    venueId: venue.id,
+    isFinal: cityId === FINAL.id,
+    crowd: c.crowdSize,
+    stars: c.stars,
+    attendance: c.attendance,
+    ovation: c.standingOvation,
+  });
+  setCareer(cr.career);
+  const k = cr.changes;
+  const career = {
+    fameGain: k.fame,
+    fameNote: c.stars === 0 ? 'Kaybedilen konser ün kazandırmaz' : k.fame === 0 ? `Rekorun ${num(k.prevBest)} ün, geçemedin` : k.prevBest ? `Yeni rekor, önceki ${num(k.prevBest)}` : 'İlk kez',
+    income: k.income.total,
+    incomeNote: c.stars === 0
+      ? 'Bilet parası iade edildi'
+      : [
+          `${c.crowdSize} kişi × ${tl(k.ticket)}${c.attendance < 1 ? ` × %${c.attendancePct}` : ''}`,
+          k.income.decay < 1 ? `tekrar %${Math.round(k.income.decay * 100)}` : '',
+          k.income.tip ? `bahşiş +${tl(k.income.tip)}` : '',
+          k.income.boost ? `afiş +${tl(k.income.boost)}` : '',
+        ].filter(Boolean).join(' · '),
+    fameFrom: k.fameBefore,
+    fameTo: cr.career.fame,
+  };
   showResult(
     {
       title: concertTitle(c),
@@ -335,11 +392,16 @@ function onConcertEnd(params, r) {
         [r.won ? 'Sonuna kadar kalan' : 'İlerleme', r.won ? `%${c.attendancePct}` : `%${r.progress}`],
       ],
       notes,
+      career,
       backLabel: 'Turneye Dön',
     },
     () => {
-      if (changes?.postcard) openPostcards(changes.postcard);
-      else render();
+      const next = () => {
+        if (changes?.postcard) openPostcards(changes.postcard);
+        else render();
+      };
+      if (k.levelUp) showLevelUp(k.newLevel, next);
+      else next();
     }
   );
 }

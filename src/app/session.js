@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { GameScene } from '../game/GameScene.js';
 import { unlockAudio, stopAll } from '../audio.js';
+import { equippedLook } from './careerState.js';
 
 const $ = (id) => document.getElementById(id);
 let game = null;
@@ -48,7 +49,8 @@ function run() {
  */
 export function startSession(params, { onResult, onExit }) {
   unlockAudio(); // iPhone'da ses ancak dokunuşla açılır
-  active = { params, onResult, onExit };
+  // Mağazada seçilen piyano görünümü ve sahne ışığı her oyuna eklenir
+  active = { params: { ...equippedLook(), ...params }, onResult, onExit };
   $('menu').classList.add('hidden');
   $('gameWrap').classList.remove('hidden');
   if (!game) createGame();

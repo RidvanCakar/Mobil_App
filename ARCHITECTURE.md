@@ -8,16 +8,27 @@ Piyano Sahnesi: Phaser 3 (oyun) + düz DOM (menüler) + Vite. Capacitor ile iPho
 src/
 ├── main.js              Giriş: sekmeler (Turne | Serbest | Piyano), ses düğmesi, lisanslar
 ├── app/
-│   └── session.js       Phaser oyununu bir kez kurar; şarkı başlatır, tekrar çalar, menüye döner
+│   ├── session.js       Phaser oyununu bir kez kurar; şarkı başlatır, tekrar çalar, menüye döner
+│   └── careerState.js   Tek kariyer durumu (oku/yaz/dinle), kuşanılan görünüm
 ├── ui/                  DOM ekranları (Phaser'dan bağımsız)
 │   ├── tourView.js      Anadolu Turnesi: harita, duraklar, otobüs, kartpostallar, final
 │   ├── freePlay.js      Serbest mod: zorluk + repertuvar (can sistemi)
-│   └── results.js       Ortak sonuç penceresi
+│   ├── results.js       Ortak sonuç penceresi (kariyer özeti dahil)
+│   ├── careerBar.js     Üstteki seviye/ün/para şeridi ve kariyer basamakları
+│   ├── shopView.js      Mağaza sekmesi
+│   ├── levelUp.js       Seviye atlama kutlaması
+│   └── format.js        Ortak biçimlendirme
 ├── game/                Oyun içi
 │   ├── GameScene.js     Karolar, uzun karolar, canlar; konser modunda coşku metresi + seyirci
 │   ├── concert.js       ConcertState: coşku, kombo, seyirci ayrılması, yıldızlar (SAF MANTIK)
 │   ├── Crowd.js         Seyirci ve mekân çizimi, tepkiler (Phaser)
 │   └── venues.js        Altı mekânın verisi
+├── career/              Kariyer (SAF MANTIK, Node'da test edilir)
+│   ├── config.js        Bütün denge sayıları: seviyeler, ün değerleri, bilet fiyatları, durak ün şartları
+│   ├── fame.js          Ün ve bilet geliri formülleri
+│   ├── shop.js          Mağaza kataloğu: piyano görünümü, sahne ışığı, afiş
+│   ├── career.js        applyConcert, satın alma/kuşanma, kilitler, kayıt doğrulama, eski oyuncu geçişi
+│   └── store.js         localStorage 'career:v1' (turne kaydına dokunmaz)
 ├── tour/                Turne verisi ve mantığı (SAF MANTIK, Node'da test edilir)
 │   ├── cities.js        Rota, mekân, zorluk eğrisi, final
 │   ├── progress.js      İlerleme: kilit açma, yıldız, kartpostal, final (değişmez nesneler)
@@ -58,3 +69,10 @@ python3 tools/turkuler.py    # turkuData.js'i yeniden üret
 ```
 
 Tarayıcıda `?test` parametresiyle `window.__game` açılır (otomatik testler için).
+
+## Kariyer akışı
+
+1. Turne konseri biter → `tourView` sonucu önce turneye (`recordResult`), sonra kariyere (`applyConcert`) işler.
+2. `applyConcert` ün (sadece rekoru geçen kısım), bilet geliri (tekrar azalması, bahşiş, afiş) ve seviye atlamayı döndürür.
+3. Durağa girmek için hem rota (önceki durak) hem ün şartı (`config.CITY_FAME_REQ`) gerekir.
+4. `GameScene` ekonomiyi bilmez; sadece `cfg.theme` (piyano görünümü) ve `cfg.light` (sahne ışığı) alır.

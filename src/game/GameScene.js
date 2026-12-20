@@ -11,6 +11,7 @@ const SLOT = 240; // bir "karo birimi"nin yüksekliği
 const CROWD_H = 340; // konser modunda üstteki seyirci şeridinin yüksekliği
 const GOLD = 0xe8c26a;
 const RED = 0xd9534f;
+const DEFAULT_THEME = { tile: 0x1d2230, stroke: GOLD, accent: GOLD, hold: 0x2a2414, bgTop: 0x10121a, bgBottom: 0x07080c, lane: 0x222633 };
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const fmtMult = (m) => (Number.isInteger(m) ? m.toFixed(1) : String(m)).replace('.', ',');
@@ -47,22 +48,26 @@ export class GameScene extends Phaser.Scene {
     this.invulnUntil = 0;
     this.setMult(this.diff.mult);
 
+    // Mağazadan seçilen piyano görünümü (yoksa varsayılan gece mavisi)
+    this.theme = { ...DEFAULT_THEME, ...(this.cfg.theme ?? {}) };
+    const th = this.theme;
+
     // Arka plan ve şerit çizgileri
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0x10121a, 0x10121a, 0x07080c, 0x07080c, 1);
+    bg.fillGradientStyle(th.bgTop, th.bgTop, th.bgBottom, th.bgBottom, 1);
     bg.fillRect(0, 0, W, H);
-    bg.lineStyle(2, 0x222633, 1);
+    bg.lineStyle(2, th.lane, 1);
     for (let i = 1; i < LANES; i++) bg.lineBetween(i * LANE_W, 0, i * LANE_W, H);
 
     this.laneFlash = Array.from({ length: LANES }, (_, i) =>
-      this.add.rectangle(i * LANE_W + LANE_W / 2, H / 2, LANE_W, H, GOLD, 0).setDepth(1)
+      this.add.rectangle(i * LANE_W + LANE_W / 2, H / 2, LANE_W, H, th.accent, 0).setDepth(1)
     );
 
     if (this.cfg.concert) {
       // Konser modu: canlar yerine coşku metresi, üstte canlı seyirci
       const venue = this.cfg.concert.venue;
       this.concert = new ConcertState({ crowdSize: venue.crowd, missScale: this.cfg.concert.missScale ?? 1 });
-      this.crowd = new Crowd(this, venue, { width: W, height: CROWD_H, depth: 4 });
+      this.crowd = new Crowd(this, venue, { width: W, height: CROWD_H, depth: 4, light: this.cfg.light });
       this.crowd.setMood(this.concert.mood);
       this.createConcertHud();
     } else {
@@ -285,8 +290,8 @@ export class GameScene extends Phaser.Scene {
     const y = this.spawnY - h / 2;
 
     lanes.forEach((lane) => {
-      const tile = this.add.rectangle(lane * LANE_W + LANE_W / 2, y, LANE_W - 10, h - 8, 0x1d2230).setDepth(2);
-      tile.setStrokeStyle(3, GOLD, 0.9);
+      const tile = this.add.rectangle(lane * LANE_W + LANE_W / 2, y, LANE_W - 10, h - 8, this.theme.tile).setDepth(2);
+      tile.setStrokeStyle(3, this.theme.stroke, 0.9);
       tile.lane = lane;
       tile.h = h;
       tile.group = group;
@@ -294,8 +299,8 @@ export class GameScene extends Phaser.Scene {
       tile.long = spacing > SLOT * 1.2;
       if (tile.long) {
         // Uzun karo: ortada ince çizgi, altta "basılı tut" noktası
-        tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, GOLD, 0.35).setDepth(2);
-        tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, GOLD, 0.8).setDepth(2);
+        tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, this.theme.stroke, 0.35).setDepth(2);
+        tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, this.theme.stroke, 0.8).setDepth(2);
       }
       group.tiles.push(tile);
       this.tiles.push(tile);
@@ -388,7 +393,7 @@ export class GameScene extends Phaser.Scene {
     if (t.long) {
       this.startHold(t, key);
     } else {
-      t.setFillStyle(GOLD, 1);
+      t.setFillStyle(this.theme.accent, 1);
       this.tweens.add({ targets: t, alpha: 0, scaleX: 1.08, duration: 200, onComplete: () => t.destroy() });
     }
 
@@ -400,9 +405,9 @@ export class GameScene extends Phaser.Scene {
   // ---------- Uzun karolar ----------
   startHold(t, key) {
     const bottom = t.y + t.h / 2;
-    t.setFillStyle(0x2a2414, 1);
+    t.setFillStyle(this.theme.hold, 1);
     const fill = this.add
-      .rectangle(t.x, bottom - 4, LANE_W - 16, t.h - 14, GOLD, 0.9)
+      .rectangle(t.x, bottom - 4, LANE_W - 16, t.h - 14, this.theme.accent, 0.9)
       .setOrigin(0.5, 1)
       .setDepth(3);
     fill.scaleY = 0.15;
@@ -427,7 +432,7 @@ export class GameScene extends Phaser.Scene {
     this.score += 2;
     this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+2 Tam!', '#e8c26a');
     if (this.concert) this.handleConcert(this.concert.holdComplete());
-    hd.tile.setFillStyle(GOLD, 1);
+    hd.tile.setFillStyle(this.theme.accent, 1);
     this.tweens.add({ targets: [hd.tile, hd.fill], alpha: 0, duration: 250 });
     this.updateHud();
   }

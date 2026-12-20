@@ -110,7 +110,7 @@ export class Crowd {
    * @param venue VENUES içinden bir mekân
    * @param opts { width, height, depth }
    */
-  constructor(scene, venue, { width, height, depth = 5 }) {
+  constructor(scene, venue, { width, height, depth = 5, light = null }) {
     this.scene = scene;
     this.venue = venue;
     this.W = width;
@@ -125,9 +125,67 @@ export class Crowd {
     this.snow = [];
     this.rnd = Phaser.Math.RND.frac.bind(Phaser.Math.RND);
 
+    this.lightCfg = light ?? { colors: [0xffe2a0], sweep: 0 };
+    this.colorIdx = 0;
+
     this.drawBackground();
     this.placePeople();
     this.drawForeground();
+    this.drawBeams();
+  }
+
+  // ---------- Sahne ışıkları (mağazadan seçilir) ----------
+  drawBeams() {
+    const { W, H, scene } = this;
+    const xs = [W * 0.18, W * 0.5, W * 0.82];
+    this.beams = xs.map((x, i) => {
+      const g = scene.add.graphics().setDepth(this.depth + 0.66).setBlendMode(Phaser.BlendModes.ADD);
+      g.x = x;
+      g.y = -20;
+      g.base = (i - 1) * -0.28;
+      g.phase = i * 1.7;
+      return g;
+    });
+    this.paintBeams();
+  }
+
+  paintBeams() {
+    const colors = this.lightCfg.colors;
+    this.beams.forEach((g, i) => {
+      const col = colors[(this.colorIdx + i) % colors.length];
+      g.clear();
+      // Yumuşak kenarlı ışık hüzmesi: iç içe üç koni
+      for (const [w, a] of [[110, 0.05], [70, 0.06], [34, 0.07]]) {
+        g.fillStyle(col, a);
+        g.fillTriangle(0, 0, -w, this.H - 24, w, this.H - 24);
+      }
+    });
+  }
+
+  fireworks() {
+    const { scene, W } = this;
+    const cols = [0xffd86b, 0xff6b7a, 0x6bd5ff, 0xffffff];
+    for (let b = 0; b < 4; b++) {
+      scene.time.delayedCall(b * 320, () => {
+        const cx = W * (0.2 + Math.random() * 0.6);
+        const cy = 60 + Math.random() * 120;
+        const col = pick(cols);
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * Math.PI * 2;
+          const d = scene.add.circle(cx, cy, 4, col, 1).setDepth(9).setBlendMode(Phaser.BlendModes.ADD);
+          scene.tweens.add({
+            targets: d,
+            x: cx + Math.cos(a) * 90,
+            y: cy + Math.sin(a) * 90 + 30,
+            alpha: 0,
+            scale: 0.3,
+            duration: 900,
+            ease: 'Quad.Out',
+            onComplete: () => d.destroy(),
+          });
+        }
+      });
+    }
   }
 
   // ---------- Çizim ----------
@@ -419,6 +477,10 @@ export class Crowd {
     const present = this.present();
     switch (ev.type) {
       case 'cheer': {
+        if (this.lightCfg.colors.length > 1) {
+          this.colorIdx++;
+          this.paintBeams();
+        }
         const k = Math.ceil(present.length * Math.min(0.9, 0.3 + ev.level * 0.15));
         this.sample(present, k).forEach((p, i) => {
           this.setPose(p, i % 3 ? 'cheer' : 'clap', 900);
@@ -510,6 +572,7 @@ export class Crowd {
 
   /** Şarkı başarıyla bitti */
   finale(summary) {
+    if (summary.standingOvation && this.lightCfg.fireworks) this.fireworks();
     const present = this.present();
     if (summary.standingOvation) {
       this.standing = true;
@@ -551,6 +614,14 @@ export class Crowd {
   update(dtMs) {
     this.time += dtMs;
     const t = this.time / 1000;
+    if (this.beams) {
+      const sweep = this.lightCfg.sweep ?? 0;
+      const glow = { bored: 0.45, calm: 0.7, happy: 0.9, ecstatic: 1 }[this.mood] ?? 0.7;
+      for (const g of this.beams) {
+        g.rotation = g.base + Math.sin(t * (0.5 + sweep) + g.phase) * (0.06 + 0.3 * sweep);
+        g.alpha = glow * (this.standing ? 1.15 : 1);
+      }
+    }
     const amp = { bored: 0, calm: 1.2, happy: 3, ecstatic: 5 }[this.mood] ?? 1;
     const halay = this.venue.decor === 'dugun' && (this.mood === 'happy' || this.mood === 'ecstatic');
 
