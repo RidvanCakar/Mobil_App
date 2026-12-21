@@ -1,5 +1,6 @@
 package com.ridegogames.piyanosahnesi;
 
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
@@ -9,7 +10,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         // Geliştirme sürümünde WebView önbelleğini temizle: yeni derleme her açılışta yüklensin.
         // (Kayıtlı ilerleme localStorage'da durur, etkilenmez.)
-        if (BuildConfig.DEBUG && getBridge() != null) {
+        boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (debug && getBridge() != null) {
             getBridge().getWebView().clearCache(true);
         }
     }
