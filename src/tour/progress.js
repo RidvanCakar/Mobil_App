@@ -1,5 +1,7 @@
 // Turne ilerlemesi: saf fonksiyonlar (Node'da test edilir). Kayıt/yükleme tourStore.js'de.
-import { CITIES, FINAL } from './cities.js';
+import { TOURS } from './cities.js';
+
+const DEF = TOURS[0];
 
 export const PROGRESS_VERSION = 1;
 
@@ -27,21 +29,23 @@ export function cityComplete(p, city) {
   return city.songs.every((s) => songStars(p, city.id, s) > 0);
 }
 
-export function unlockedCount(p) {
+export function unlockedCount(p, tour = DEF) {
+  const CITIES = tour.cities;
   let n = 1;
   while (n < CITIES.length && cityCleared(p, CITIES[n - 1])) n++;
   return n;
 }
 
-export function isCityUnlocked(p, index) {
-  return index < unlockedCount(p);
+export function isCityUnlocked(p, index, tour = DEF) {
+  return index < unlockedCount(p, tour);
 }
 
-export function finalUnlocked(p) {
-  return CITIES.every((c) => cityCleared(p, c));
+export function finalUnlocked(p, tour = DEF) {
+  return tour.cities.every((c) => cityCleared(p, c));
 }
 
-export function totals(p) {
+export function totals(p, tour = DEF) {
+  const { cities: CITIES, final: FINAL } = tour;
   let stars = 0;
   let maxStars = 0;
   for (const c of CITIES) {
@@ -65,8 +69,9 @@ export function totals(p) {
  * Konser sonucunu kaydeder (en iyisi saklanır). Yeni nesneyi ve
  * oyuncuya gösterilecek değişiklikleri döndürür.
  */
-export function recordResult(p, cityId, songId, { stars, attendancePct, score }) {
-  const before = { unlocked: unlockedCount(p), final: finalUnlocked(p) };
+export function recordResult(p, cityId, songId, { stars, attendancePct, score }, tour = DEF) {
+  const CITIES = tour.cities;
+  const before = { unlocked: unlockedCount(p, tour), final: finalUnlocked(p, tour) };
   const city = CITIES.find((c) => c.id === cityId);
   const wasComplete = city ? cityComplete(p, city) : false;
 
@@ -78,7 +83,7 @@ export function recordResult(p, cityId, songId, { stars, attendancePct, score })
   };
   const progress = { ...p, results: { ...p.results, [key(cityId, songId)]: next } };
 
-  const after = { unlocked: unlockedCount(progress), final: finalUnlocked(progress) };
+  const after = { unlocked: unlockedCount(progress, tour), final: finalUnlocked(progress, tour) };
   const changes = {
     improvedStars: next.stars > (prev?.stars ?? 0),
     newCity: after.unlocked > before.unlocked ? CITIES[after.unlocked - 1] : null,

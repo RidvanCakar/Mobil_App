@@ -1,5 +1,5 @@
-// Anadolu Turnesi ekranı: Türkiye haritası, rota, duraklar, kartpostallar ve final.
-import { CITIES, FINAL } from '../tour/cities.js';
+// Turne ekranı: turne seçimi, Türkiye haritası, rota, duraklar, kartpostallar ve final.
+import { TOURS, tourById, mapId } from '../tour/cities.js';
 import { MAP_W, MAP_H, TURKEY_PATH, CITY_XY } from '../tour/turkeyMap.js';
 import { VENUES } from '../game/venues.js';
 import {
@@ -13,7 +13,8 @@ import {
   totals,
   recordResult,
 } from '../tour/progress.js';
-import { loadProgress, saveProgress } from '../tour/store.js';
+import { loadProgress as loadTourProgress, saveProgress as saveTourProgress } from '../tour/store.js';
+import { load, save } from '../storage.js';
 import { concertParams, songById } from '../tour/concerts.js';
 import { startSession } from '../app/session.js';
 import { showResult } from './results.js';
@@ -23,7 +24,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const starRow = (n, max = 3) =>
   `<span class="mini-stars">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
+let tour = tourById(load('tourSel', 'anadolu'));
+let CITIES = tour.cities;
+let FINAL = tour.final;
+const loadProgress = () => loadTourProgress(tour.id);
+const saveProgress = (p) => saveTourProgress(p, tour.id);
 let progress = loadProgress();
+const xy = (c) => CITY_XY[mapId(c)];
 let root = null;
 let selected = null; // seçili durak id
 let busAnimating = false;
@@ -31,40 +38,71 @@ let busAnimating = false;
 const VENUE_ICON = { kahvehane: '☕', dugun: '💃', konservatuvar: '🎻', meydan: '🏙️', festival: '❄️', konser: '🎹' };
 
 // ---------- Harita ----------
+/** Bölge haritasında işaretler küçülür ki yakınlaşınca da aynı boyda görünsünler */
+function mapScale() {
+  return tour.fullMap ? 1 : Number(viewBox().split(' ')[2]) / MAP_W;
+}
+
+/** Bölge turnelerinde harita, duraklara yakınlaşır */
+function viewBox() {
+  if (tour.fullMap) return `0 0 ${MAP_W} ${MAP_H}`;
+  const pts = CITIES.map(xy);
+  const pad = 70;
+  let x0 = Math.min(...pts.map((p) => p[0])) - pad;
+  let x1 = Math.max(...pts.map((p) => p[0])) + pad;
+  let y0 = Math.min(...pts.map((p) => p[1])) - pad - 40;
+  let y1 = Math.max(...pts.map((p) => p[1])) + pad;
+  // Haritanın en-boy oranını koru
+  const ratio = MAP_W / MAP_H;
+  if ((x1 - x0) / (y1 - y0) < ratio) {
+    const w = (y1 - y0) * ratio;
+    const cx = (x0 + x1) / 2;
+    x0 = cx - w / 2;
+    x1 = cx + w / 2;
+  } else {
+    const h = (x1 - x0) / ratio;
+    const cy = (y0 + y1) / 2;
+    y0 = cy - h / 2;
+    y1 = cy + h / 2;
+  }
+  return `${Math.round(x0)} ${Math.round(y0)} ${Math.round(x1 - x0)} ${Math.round(y1 - y0)}`;
+}
+
 function routePath() {
-  return CITIES.map((c, i) => `${i ? 'L' : 'M'}${CITY_XY[c.id][0]},${CITY_XY[c.id][1]}`).join(' ');
+  return CITIES.map((c, i) => `${i ? 'L' : 'M'}${xy(c)[0]},${xy(c)[1]}`).join(' ');
 }
 
 function cityState(c, i) {
-  if (!isCityUnlocked(progress, i)) return 'locked';
+  if (!isCityUnlocked(progress, i, tour)) return 'locked';
   if (cityComplete(progress, c)) return 'complete';
   if (cityCleared(progress, c)) return 'cleared';
   return 'open';
 }
 
 function renderMap() {
-  const shownUnlocked = Math.min(progress.seenUnlocked, unlockedCount(progress));
+  const k = mapScale();
+  const shownUnlocked = Math.min(progress.seenUnlocked, unlockedCount(progress, tour));
   const pins = CITIES.map((c, i) => {
-    const [x, y] = CITY_XY[c.id];
+    const [x, y] = xy(c);
     const state = i < shownUnlocked ? cityState(c, i) : 'locked';
     const sel = c.id === selected ? 'sel' : '';
     return `
-      <g class="pin ${state} ${sel}" data-id="${c.id}" transform="translate(${x},${y})" role="button" tabindex="0" aria-label="${esc(c.name)}">
+      <g class="pin ${state} ${sel}" data-id="${c.id}" transform="translate(${x},${y}) scale(${k})" role="button" tabindex="0" aria-label="${esc(c.name)}">
         <circle class="pin-hit" r="46"/>
         <circle class="pin-halo" r="32"/>
         <circle class="pin-dot" r="21"/>
         <text class="pin-icon" y="8">${state === 'locked' ? '🔒' : state === 'complete' ? '✉' : i + 1}</text>
-        ${c.id === 'istanbul'
+        ${mapId(c) === 'istanbul'
           ? `<text class="pin-label" x="-30" y="10" style="text-anchor:end">${esc(c.name)}</text>`
-          : c.id === 'kastamonu'
+          : mapId(c) === 'kastamonu'
             ? `<text class="pin-label" x="30" y="10" style="text-anchor:start">${esc(c.name)}</text>`
             : `<text class="pin-label" y="56">${esc(c.name)}</text>`}
       </g>`;
   }).join('');
-  const done = CITIES.slice(0, shownUnlocked).map((c) => `${CITY_XY[c.id][0]},${CITY_XY[c.id][1]}`).join(' ');
-  const busAt = CITY_XY[CITIES[Math.max(0, shownUnlocked - 1)].id];
+  const done = CITIES.slice(0, shownUnlocked).map((c) => `${xy(c)[0]},${xy(c)[1]}`).join(' ');
+  const busAt = xy(CITIES[Math.max(0, shownUnlocked - 1)]);
   return `
-    <svg class="tour-map" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet" aria-label="Türkiye turne haritası">
+    <svg class="tour-map" style="--k:${k}" viewBox="${viewBox()}" preserveAspectRatio="xMidYMid meet" aria-label="Türkiye turne haritası">
       <defs>
         <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#232a3a"/><stop offset="1" stop-color="#171c28"/>
@@ -74,7 +112,7 @@ function renderMap() {
       <path class="route" d="${routePath()}"/>
       ${shownUnlocked > 1 ? `<polyline class="route-done" points="${done}"/>` : ''}
       ${pins}
-      <g id="tourBus" class="bus" transform="translate(${busAt[0]},${busAt[1] - 46}) scale(1.5)">
+      <g id="tourBus" class="bus" data-k="${k}" transform="translate(${busAt[0]},${busAt[1] - 46 * k}) scale(${1.5 * k})">
         <rect x="-22" y="-12" width="44" height="22" rx="6"/>
         <rect class="bus-win" x="-17" y="-8" width="9" height="8" rx="1.5"/>
         <rect class="bus-win" x="-5" y="-8" width="9" height="8" rx="1.5"/>
@@ -85,15 +123,39 @@ function renderMap() {
 }
 
 // ---------- Paneller ----------
+function renderTourTabs() {
+  return `
+    <div class="tour-tabs" role="tablist">
+      ${TOURS.map((t) => {
+        const tt = totals(loadTourProgress(t.id), t);
+        return `<button class="tour-tab ${t.id === tour.id ? 'active' : ''}" data-tour="${t.id}" role="tab" aria-selected="${t.id === tour.id}">
+          <span>${esc(t.short)}</span><small>${tt.citiesCleared}/${tt.cities} durak</small></button>`;
+      }).join('')}
+      <div class="tour-tab soon" aria-disabled="true"><span>Diğer bölgeler</span><small>Yakında</small></div>
+    </div>`;
+}
+
+function setTour(id) {
+  if (id === tour.id) return;
+  tour = tourById(id);
+  CITIES = tour.cities;
+  FINAL = tour.final;
+  save('tourSel', tour.id);
+  progress = loadProgress();
+  busAnimating = false;
+  selected = CITIES[Math.max(0, Math.min(progress.seenUnlocked, unlockedCount(progress, tour)) - 1)].id;
+  render();
+}
+
 function renderStats() {
-  const t = totals(progress);
+  const t = totals(progress, tour);
   const finalDone = (songResult(progress, FINAL.id, FINAL.id)?.stars ?? 0) > 0;
   return `
     <div class="tour-stats">
       <div class="chip"><b>${t.citiesCleared}/${t.cities}</b><span>Durak</span></div>
       <div class="chip"><b>★ ${t.stars}/${t.maxStars}</b><span>Yıldız</span></div>
       <button class="chip chip-btn" id="openPostcards"><b>✉ ${t.postcards}/${t.cities}</b><span>Kartpostal</span></button>
-      <div class="chip ${finalDone ? 'gold-chip' : ''}"><b>${finalDone ? '🏆' : finalUnlocked(progress) ? '🎟️' : '🔒'}</b><span>Final</span></div>
+      <div class="chip ${finalDone ? 'gold-chip' : ''}"><b>${finalDone ? '🏆' : finalUnlocked(progress, tour) ? '🎟️' : '🔒'}</b><span>Final</span></div>
     </div>`;
 }
 
@@ -140,20 +202,20 @@ function renderCityCard(c, i) {
 }
 
 function renderFinal() {
-  const open = finalUnlocked(progress);
+  const open = finalUnlocked(progress, tour);
   const r = songResult(progress, FINAL.id, FINAL.id);
   const venue = VENUES[FINAL.venue];
   if (!open) {
     return `
       <div class="final-card locked">
         <div class="final-title">🏆 ${esc(FINAL.title)}</div>
-        <p>Altı durağın hepsinde en az bir konser tamamla. Final, İstanbul'daki ${esc(venue.name)}'nda.</p>
+        <p>${CITIES.length} durağın hepsinde en az bir konser tamamla, final konseri açılsın.</p>
       </div>`;
   }
   return `
     <div class="final-card open">
       <div class="final-title">🏆 ${esc(FINAL.title)}</div>
-      <p>Turnede çaldığın beş türkü art arda, tek konserde. ${venue.crowd} kişilik salon dolu.</p>
+      <p>Turnede çaldığın ${FINAL.songs.length} türkü art arda, tek konserde. ${venue.crowd} kişilik salon dolu.</p>
       <button class="btn gold-btn final-btn" data-city="${FINAL.id}" data-song="${FINAL.id}">
         ${r ? `Tekrar Çık ${starRow(r.stars)}` : 'Sahneye Çık'}
       </button>
@@ -163,9 +225,10 @@ function renderFinal() {
 function render() {
   if (!root) return;
   root.innerHTML = `
+    ${renderTourTabs()}
     ${renderStats()}
     <div class="map-wrap">${renderMap()}</div>
-    <div class="section-head"><h2>ANADOLU TURNESİ</h2><span class="muted">Seyirciyi coşturamazsan salon boşalır</span></div>
+    <div class="section-head"><h2>${esc(tour.title.toLocaleUpperCase('tr'))}</h2><span class="muted">Seyirciyi coşturamazsan salon boşalır</span></div>
     <div class="city-list">
       ${CITIES.map(renderCityCard).join('')}
       ${renderFinal()}
@@ -187,6 +250,7 @@ function bind() {
     })
   );
   root.querySelector('#openPostcards')?.addEventListener('click', () => openPostcards());
+  root.querySelectorAll('[data-tour]').forEach((b) => b.addEventListener('click', () => setTour(b.dataset.tour)));
 }
 
 function selectCity(id, scroll) {
@@ -198,23 +262,24 @@ function selectCity(id, scroll) {
 
 // ---------- Otobüs animasyonu: yeni açılan durağa sürer ----------
 function maybeAnimateBus() {
-  const unlocked = unlockedCount(progress);
+  const unlocked = unlockedCount(progress, tour);
   if (busAnimating || progress.seenUnlocked >= unlocked) return;
   const from = CITIES[progress.seenUnlocked - 1];
   const to = CITIES[unlocked - 1];
   const bus = root.querySelector('#tourBus');
   if (!bus || !from || !to) return;
   busAnimating = true;
-  const [x0, y0] = CITY_XY[from.id];
-  const [x1, y1] = CITY_XY[to.id];
+  const [x0, y0] = xy(from);
+  const [x1, y1] = xy(to);
   const dur = 1600;
   const t0 = performance.now();
   const step = (now) => {
     const k = Math.min(1, (now - t0) / dur);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     const x = x0 + (x1 - x0) * e;
-    const y = y0 + (y1 - y0) * e - 46 - Math.sin(Math.PI * e) * 24;
-    bus.setAttribute('transform', `translate(${x},${y}) scale(${x1 < x0 ? -1.5 : 1.5},1.5)`);
+    const bk = Number(bus.dataset.k || 1);
+    const y = y0 + (y1 - y0) * e - (46 + Math.sin(Math.PI * e) * 24) * bk;
+    bus.setAttribute('transform', `translate(${x},${y}) scale(${(x1 < x0 ? -1.5 : 1.5) * bk},${1.5 * bk})`);
     if (k < 1) requestAnimationFrame(step);
     else {
       busAnimating = false;
@@ -284,7 +349,7 @@ $('pcClose').addEventListener('click', () => {
 
 // ---------- Konser ----------
 function play(cityId, songId) {
-  const params = concertParams(cityId, songId);
+  const params = concertParams(cityId, songId, tour);
   startSession(params, {
     onResult: (r) => onConcertEnd(params, r),
     onExit: () => render(),
@@ -306,14 +371,14 @@ function onConcertEnd(params, r) {
   const notes = [];
   let changes = null;
   if (r.won && c.stars > 0) {
-    const out = recordResult(progress, cityId, songId, { stars: c.stars, attendancePct: c.attendancePct, score: r.score });
+    const out = recordResult(progress, cityId, songId, { stars: c.stars, attendancePct: c.attendancePct, score: r.score }, tour);
     progress = out.progress;
     changes = out.changes;
     saveProgress(progress);
     if (changes.newCity) notes.push(`🚌 Yeni durak açıldı: <b>${esc(changes.newCity.name)}</b>`);
     if (changes.postcard) notes.push(`✉ <b>${esc(changes.postcard.name)}</b> kartpostalını kazandın`);
-    if (changes.finalUnlocked) notes.push('🏆 <b>Büyük Final</b> açıldı! İstanbul seni bekliyor');
-    if (cityId === FINAL.id && !prev) notes.push('🎉 Anadolu Turnesi tamamlandı!');
+    if (changes.finalUnlocked) notes.push(`🏆 <b>${esc(FINAL.title)}</b> açıldı!`);
+    if (cityId === FINAL.id && !prev) notes.push(`🎉 ${esc(tour.title)} tamamlandı!`);
   } else {
     notes.push(c.present === 0 ? 'Son seyirci de çıktı. Kombo yaparak coşkuyu yüksek tut.' : 'Coşku sıfırlandı. Hatalar seyirciyi soğutur, kombolar ısıtır.');
   }
@@ -347,7 +412,7 @@ function onConcertEnd(params, r) {
 export function mountTour(el) {
   root = el;
   if (!selected) {
-    const last = CITIES[Math.max(0, Math.min(progress.seenUnlocked, unlockedCount(progress)) - 1)];
+    const last = CITIES[Math.max(0, Math.min(progress.seenUnlocked, unlockedCount(progress, tour)) - 1)];
     selected = last.id;
   }
   render();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CITIES, FINAL } from '../src/tour/cities.js';
+import { CITIES, FINAL, TOURS, DOGU_CITIES, mapId } from '../src/tour/cities.js';
 import { CITY_XY } from '../src/tour/turkeyMap.js';
 import { VENUES } from '../src/game/venues.js';
 import { SONGS } from '../src/songs.js';
@@ -104,4 +104,45 @@ test('final yıldızları toplama eklenir', () => {
   const before = P.totals(p).stars;
   p = P.recordResult(p, FINAL.id, FINAL.id, { stars: 3, attendancePct: 100, score: 500 }).progress;
   assert.equal(P.totals(p).stars, before + 3);
+});
+
+// ---------- Bölge turneleri ----------
+
+test('her turnenin durakları haritada, eserleri listede', () => {
+  for (const t of TOURS) {
+    const ids = new Set();
+    for (const c of t.cities) {
+      assert.ok(CITY_XY[mapId(c)], `${t.id}: ${c.id} haritada yok`);
+      assert.ok(!ids.has(c.id), `${t.id}: ${c.id} iki kez`);
+      ids.add(c.id);
+      for (const s of c.songs) assert.ok(SONGS.find((x) => x.id === s), `${c.id}: ${s} eseri yok`);
+    }
+    for (const s of t.final.songs) assert.ok(SONGS.find((x) => x.id === s), `${t.id} finali: ${s} yok`);
+  }
+});
+
+test('Doğu turnesi ilerlemesi kendi durak listesiyle işler', () => {
+  const dogu = TOURS.find((t) => t.id === 'dogu');
+  let p = P.emptyProgress();
+  assert.equal(P.unlockedCount(p, dogu), 1);
+  const first = DOGU_CITIES[0];
+  ({ progress: p } = P.recordResult(p, first.id, first.songs[0], { stars: 1 }, dogu));
+  assert.equal(P.unlockedCount(p, dogu), 2);
+  assert.equal(P.totals(p, dogu).cities, DOGU_CITIES.length);
+  assert.equal(P.finalUnlocked(p, dogu), false);
+});
+
+test('Doğu türküleri çalınabilir karolar üretir', () => {
+  for (const c of DOGU_CITIES) {
+    const song = SONGS.find((x) => x.id === c.songs[0]);
+    const run = song.create();
+    assert.ok(run.total > 100, `${song.id} çok kısa`);
+    let prev = -1;
+    for (let i = 0; i < run.total; i++) {
+      const tile = run.next(i);
+      assert.ok(tile.t > prev, `${song.id} karo sırası`);
+      assert.ok(tile.notes.length > 0);
+      prev = tile.t;
+    }
+  }
 });

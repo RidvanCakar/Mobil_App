@@ -9,4 +9,17 @@ export const CITY_COORDS = {
   van: [38.501, 43.373],
   kahramanmaras: [37.585, 36.937],
   istanbul: [41.008, 28.978],
+  // Doğu Anadolu
+  agri: [39.719, 43.051],
+  ardahan: [41.11, 42.702],
+  bingol: [38.885, 40.498],
+  bitlis: [38.4, 42.108],
+  elazig: [38.675, 39.223],
+  erzincan: [39.75, 39.491],
+  hakkari: [37.574, 43.74],
+  igdir: [39.92, 44.045],
+  kars: [40.602, 43.097],
+  malatya: [38.355, 38.309],
+  mus: [38.746, 41.506],
+  tunceli: [39.108, 39.548],
 };

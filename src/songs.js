@@ -1,6 +1,7 @@
 // Eser listesi. Nota verileri songData.js içinde (Mutopia Project'in serbest lisanslı notalarından üretildi).
 import { SONG_DATA } from './songData.js';
 import { TURKU_DATA } from './turkuData.js';
+import { DOGU_DATA } from './turku/dogu.js';
 
 function fixedSong(meta, source = SONG_DATA) {
   const data = source[meta.id];
@@ -64,7 +65,8 @@ function endlessSong(meta) {
 }
 
 const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
-const turku = (m) => fixedSong({ ...m, category: 'turku' }, TURKU_DATA);
+const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA };
+const turku = (m) => fixedSong({ ...m, category: 'turku' }, ALL_TURKU);
 
 export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
 
@@ -77,6 +79,18 @@ export const SONGS = [
   turku({ id: 'aksam-olur', title: 'Akşam Olur Karanlığa Kalırsın', composer: 'Anonim · Sivas', badge: 'Türkü' }),
   turku({ id: 'o-yar-gelir', title: 'O Yâr Gelir', composer: 'Anonim · Van', badge: 'Türkü' }),
   turku({ id: 'cesmi-siyahim', title: 'Çeşmi Siyahım', composer: 'Anonim · Kahramanmaraş', badge: 'Türkü' }),
+  // Doğu Anadolu turnesi
+  turku({ id: 'tarama-yar', title: 'Tarama Yar Tarama', composer: 'Anonim · Ağrı', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'bitlis-bes-minare', title: "Bitlis'te Beş Minare", composer: 'Anonim · Bitlis', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'cayda-cira', title: 'Çayda Çıra Yanıyor', composer: 'Anonim · Elazığ', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'buyuk-cevizin-dibi', title: 'Büyük Cevizin Dibi', composer: 'Anonim · Erzincan', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'yar-zeynep', title: 'Yar Zeynep', composer: 'Anonim · Hakkari', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'ceyranim-gel-gel', title: 'Ceyranım Gel Gel', composer: 'Anonim · Kars', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'al-almanin-dordunu', title: 'Al Almanın Dördünü', composer: 'Anonim · Malatya', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'havada-bulut-yok', title: "Havada Bulut Yok (Burası Muş'tur)", composer: 'Anonim · Muş', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'dersim-bir-dag', title: 'Dersim Bir Dağ İçinde', composer: 'Anonim · Tunceli', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'ardahanin-yollarinda', title: "Ardahan'ın Yollarında", composer: 'Anonim · Ardahan', badge: 'Türkü', region: 'dogu' }),
+  turku({ id: 'igdir-al-almasi', title: "Iğdır'ın Al Alması", composer: 'Anonim · Iğdır', badge: 'Türkü', region: 'dogu' }),
   klasik({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
   klasik({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
   klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),

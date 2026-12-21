@@ -240,6 +240,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- Anadolu Turnesi ---------- */
 .tab { font-size: 15px; gap: 6px; }
 .tour-panel { overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #6b5a33 transparent; }
+.tour-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+.tour-tabs::-webkit-scrollbar { display: none; }
+.tour-tab { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px; border-radius: 12px; border: 1px solid #2a2f3d; background: #141823; color: #c7cad6; font: inherit; cursor: pointer; }
+.tour-tab span { font-weight: 700; font-size: 14px; }
+.tour-tab small { font-size: 11px; color: #7d8396; }
+.tour-tab.active { border-color: var(--gold); background: rgba(232, 194, 106, 0.1); color: #fff; }
+.tour-tab.active small { color: var(--gold); }
+.tour-tab.soon { opacity: 0.45; cursor: default; }
 .tour-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .chip {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -257,9 +265,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 1px solid var(--border);
 }
 .tour-map { display: block; width: 100%; height: auto; }
-.tour-map .land { stroke: #3a4560; stroke-width: 1.5; }
-.tour-map .route { fill: none; stroke: #5c6680; stroke-width: 4; stroke-dasharray: 12 12; stroke-linecap: round; }
-.tour-map .route-done { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(232, 194, 106, 0.6)); }
+.tour-map .land { stroke: #3a4560; stroke-width: calc(1.5px * var(--k, 1)); }
+.tour-map .route { fill: none; stroke: #5c6680; stroke-width: calc(4px * var(--k, 1)); stroke-dasharray: calc(12px * var(--k, 1)) calc(12px * var(--k, 1)); stroke-linecap: round; }
+.tour-map .route-done { fill: none; stroke: var(--gold); stroke-width: calc(6px * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(232, 194, 106, 0.6)); }
 .pin { cursor: pointer; }
 .pin-hit { fill: transparent; }
 .pin-halo { fill: rgba(232, 194, 106, 0.18); }
