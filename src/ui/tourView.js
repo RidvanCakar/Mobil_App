@@ -24,7 +24,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const starRow = (n, max = 3) =>
   `<span class="mini-stars">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
-let tour = tourById(load('tourSel', 'anadolu'));
+let tour = tourById(load('tourSel', 'turkiye'));
 let CITIES = tour.cities;
 let FINAL = tour.final;
 const loadProgress = () => loadTourProgress(tour.id);

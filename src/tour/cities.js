@@ -2,7 +2,7 @@
 // Sıra = turne rotası. Her durağın kilidi bir önceki durakta en az bir konser tamamlanınca açılır.
 import { CITY_XY } from './turkeyMap.js';
 
-export const CITIES = [
+const BASE_CITIES = [
   {
     id: 'mugla',
     name: 'Muğla',
@@ -147,11 +147,75 @@ export const DOGU_FINAL = {
   level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
 };
 
-// Turneler: her biri kendi durakları, finali ve kayıt anahtarıyla
-export const TOURS = [
-  { id: 'anadolu', title: 'Anadolu Turnesi', short: 'Anadolu', cities: CITIES, final: FINAL, fullMap: true },
-  { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
+// ---------------- Güneydoğu Anadolu Turnesi ----------------
+const gd = (id, name, venue, songs, mult, label, fact) => ({
+  ...dogu(id, name, venue, songs, mult, label, fact),
+  id: `gd-${id}`,
+  region: 'Güneydoğu Anadolu',
+});
+// Batman ve Şırnak için TRT repertuvarında anonim nota bulunamadı; bulununca eklenecek.
+export const GUNEYDOGU_CITIES = [
+  gd('gaziantep', 'Gaziantep', 'kahvehane', ['alli-yemenim'], 0.8, 'Isınma',
+    'Allı Yemenim, Nida Tüfekçi tarafından Gaziantep yöre ekibinden derlendi.'),
+  gd('kilis', 'Kilis', 'dugun', ['zeytin-yapragi'], 0.85, 'Kolay',
+    'Zeytin Yaprağı Yeşil, TRT repertuvarına Nevin Akol tarafından kazandırılan bir Kilis türküsüdür.'),
+  gd('adiyaman', 'Adıyaman', 'meydan', ['altin-yuzugum'], 0.9, 'Kolay',
+    'Altın Yüzüğüm Kırıldı, Adıyamanlı Ragıp Binzat\'tan derlenen 2/4\'lük bir türküdür.'),
+  gd('siirt', 'Siirt', 'dugun', ['sira-sira-siniler'], 0.95, 'Orta',
+    'Sıra Sıra Siniler, Nida Tüfekçi tarafından Siirt yöre ekibinden derlendi.'),
+  gd('sanliurfa', 'Şanlıurfa', 'kahvehane', ['urfaliyam-ezelden'], 1.0, 'Orta',
+    'Urfalıyam Ezelden, Muzaffer Sarısözen tarafından Urfa yöre ekibinden derlendi.'),
+  gd('mardin', 'Mardin', 'festival', ['mardin-kapi'], 1.0, 'Zor',
+    'Mardin Kapı Şen Olur, TRT repertuvarına eski bir plak kaydından notaya alındı.'),
+  gd('diyarbakir', 'Diyarbakır', 'meydan', ['kirklar-dagi'], 1.05, 'Zor',
+    'Kırklar Dağının Düzü (Suzan Suzi), Bedri Ayseli tarafından Diyarbakır\'da derlendi.'),
 ];
+
+export const GUNEYDOGU_FINAL = {
+  id: 'final',
+  cityId: 'gd-diyarbakir',
+  venue: 'konser',
+  title: 'Güneydoğu Finali: Diyarbakır Konseri',
+  songs: ['alli-yemenim', 'urfaliyam-ezelden', 'sira-sira-siniler', 'mardin-kapi', 'kirklar-dagi'],
+  level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
+};
+
+// ---------------- Tüm Türkiye Turnesi ----------------
+// Eklenen bütün şehirler tek rotada: batıdan doğuya, sonra güneydoğu, final İstanbul'da.
+// Yeni bölge eklendikçe şehirleri buraya kendiliğinden girer (ROUTE sırasına göre).
+const ROUTE = [
+  'mugla', 'eskisehir', 'ankara', 'kastamonu', 'sivas',
+  'malatya', 'elazig', 'tunceli', 'erzincan', 'erzurum', 'kars', 'ardahan', 'igdir', 'agri',
+  'van', 'hakkari', 'bitlis', 'mus', 'bingol',
+  'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
+  'kahramanmaras', 'istanbul',
+];
+const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES];
+
+function levelAt(i, n) {
+  const k = n > 1 ? i / (n - 1) : 0;
+  const mult = Math.round((0.8 + 0.25 * k) * 100) / 100;
+  const label = k < 0.1 ? 'Isınma' : k < 0.35 ? 'Kolay' : k < 0.7 ? 'Orta' : 'Zor';
+  return { mult, chords: mult >= 0.9, wide: mult < 0.9, label };
+}
+
+function buildTurkiye() {
+  const byMap = new Map();
+  for (const c of BASE_CITIES) byMap.set(c.id, c);
+  for (const c of REGIONAL()) if (!byMap.has(c.map)) byMap.set(c.map, { ...c, id: c.map, map: undefined });
+  const list = ROUTE.filter((id) => byMap.has(id)).map((id) => byMap.get(id));
+  return list.map((c, i) => ({ ...c, level: levelAt(i, list.length) }));
+}
+
+export const CITIES = buildTurkiye();
+
+// Turneler: her biri kendi durakları, finali ve kayıt anahtarıyla.
+// unlock: 'count' -> tamamlanan durak sayısı kadar durak açılır (araya şehir eklenince ilerleme bozulmaz)
+export const TOURS = [
+  { id: 'turkiye', title: 'Tüm Türkiye Turnesi', short: 'Tüm Türkiye', cities: CITIES, final: FINAL, fullMap: true, unlock: 'count' },
+  { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
+  { id: 'guneydogu', title: 'Güneydoğu Anadolu Turnesi', short: 'Güneydoğu', cities: GUNEYDOGU_CITIES, final: GUNEYDOGU_FINAL },
+].filter((t) => t.cities.length > 0);
 export const tourById = (id) => TOURS.find((t) => t.id === id) ?? TOURS[0];
 export const mapId = (c) => c.map ?? c.id;
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CITIES, FINAL, TOURS, DOGU_CITIES, mapId } from '../src/tour/cities.js';
+import { CITIES, FINAL, TOURS, DOGU_CITIES, GUNEYDOGU_CITIES, mapId } from '../src/tour/cities.js';
 import { CITY_XY } from '../src/tour/turkeyMap.js';
 import { VENUES } from '../src/game/venues.js';
 import { SONGS } from '../src/songs.js';
@@ -132,8 +132,8 @@ test('Doğu turnesi ilerlemesi kendi durak listesiyle işler', () => {
   assert.equal(P.finalUnlocked(p, dogu), false);
 });
 
-test('Doğu türküleri çalınabilir karolar üretir', () => {
-  for (const c of DOGU_CITIES) {
+test('Doğu ve Güneydoğu türküleri çalınabilir karolar üretir', () => {
+  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES]) {
     const song = SONGS.find((x) => x.id === c.songs[0]);
     const run = song.create();
     assert.ok(run.total > 100, `${song.id} çok kısa`);
@@ -145,4 +145,22 @@ test('Doğu türküleri çalınabilir karolar üretir', () => {
       prev = tile.t;
     }
   }
+});
+
+test('Tüm Türkiye turnesi bütün bölge şehirlerini içerir, sayıyla açılır', () => {
+  const tr = TOURS.find((t) => t.id === 'turkiye');
+  const maps = new Set(tr.cities.map(mapId));
+  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES]) assert.ok(maps.has(mapId(c)), `${c.id} Tüm Türkiye'de yok`);
+  assert.equal(tr.cities.at(-1).map ?? tr.cities.at(-1).id, 'istanbul');
+  let p = P.emptyProgress();
+  const third = tr.cities[2];
+  ({ progress: p } = P.recordResult(p, third.id, third.songs[0], { stars: 1 }, tr));
+  assert.equal(P.unlockedCount(p, tr), 2);
+});
+
+test('Güneydoğu turnesi sekmesi var, finali Diyarbakır', () => {
+  const gd = TOURS.find((t) => t.id === 'guneydogu');
+  assert.ok(gd);
+  assert.equal(gd.final.cityId, 'gd-diyarbakir');
+  assert.ok(gd.cities.some((c) => c.id === gd.final.cityId));
 });

@@ -31,6 +31,11 @@ export function cityComplete(p, city) {
 
 export function unlockedCount(p, tour = DEF) {
   const CITIES = tour.cities;
+  if (tour.unlock === 'count') {
+    // Tamamlanan durak sayısı kadar sıradaki durak açılır
+    const cleared = CITIES.filter((c) => cityCleared(p, c)).length;
+    return Math.min(CITIES.length, cleared + 1);
+  }
   let n = 1;
   while (n < CITIES.length && cityCleared(p, CITIES[n - 1])) n++;
   return n;

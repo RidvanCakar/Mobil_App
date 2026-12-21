@@ -22,4 +22,13 @@ export const CITY_COORDS = {
   malatya: [38.355, 38.309],
   mus: [38.746, 41.506],
   tunceli: [39.108, 39.548],
+  adiyaman: [37.764, 38.276],
+  batman: [37.881, 41.135],
+  diyarbakir: [37.914, 40.23],
+  gaziantep: [37.066, 37.383],
+  kilis: [36.718, 37.121],
+  mardin: [37.313, 40.735],
+  siirt: [37.933, 41.946],
+  sanliurfa: [37.159, 38.797],
+  sirnak: [37.518, 42.454],
 };
