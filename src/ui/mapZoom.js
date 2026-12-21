@@ -13,7 +13,7 @@ export function clampView(v, base, maxZoom) {
 export function zoomAt(v, f, fx, fy, base, maxZoom) {
   const mx = v.x + fx * v.w;
   const my = v.y + fy * v.h;
-  const w = v.w / f;
+  const w = Math.min(base.w, Math.max(base.w / maxZoom, v.w / f));
   const h = (w * base.h) / base.w;
   return clampView({ x: mx - fx * w, y: my - fy * h, w, h }, base, maxZoom);
 }
