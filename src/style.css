@@ -264,7 +264,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: radial-gradient(90% 120% at 50% 40%, #12213a 0%, #0a1020 70%);
   border: 1px solid var(--border);
 }
-.tour-map { display: block; width: 100%; height: auto; }
+.map-wrap { position: relative; }
+.tour-map { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.tour-map:active { cursor: grabbing; }
+.map-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: rgba(20, 23, 32, 0.88); color: var(--text); font-size: 19px; line-height: 1; font-weight: 600; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(4px); }
+.map-zoom button:hover { border-color: var(--gold-2); color: var(--gold-1); }
+.map-zoom button:active { transform: scale(0.94); }
+.pin-mini { display: none; fill: #2b3142; stroke: #6a7390; stroke-width: 2.5; }
+.pin.mini .pin-halo, .pin.mini .pin-dot, .pin.mini .pin-icon, .pin.mini .pin-label { display: none; }
+.pin.mini .pin-mini { display: inline; }
+.pin.mini .pin-hit { r: 16px; }
+.pin.mini.open .pin-mini { fill: var(--gold); stroke: #fff3c9; }
+.pin.mini.cleared .pin-mini, .pin.mini.complete .pin-mini { fill: #3d8f6e; stroke: #b8f0d4; }
 .tour-map .land { stroke: #3a4560; stroke-width: calc(1.5px * var(--k, 1)); }
 .tour-map .route { fill: none; stroke: #5c6680; stroke-width: calc(4px * var(--k, 1)); stroke-dasharray: calc(12px * var(--k, 1)) calc(12px * var(--k, 1)); stroke-linecap: round; }
 .tour-map .route-done { fill: none; stroke: var(--gold); stroke-width: calc(6px * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(232, 194, 106, 0.6)); }
