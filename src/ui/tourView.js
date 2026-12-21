@@ -47,13 +47,13 @@ function mapScale() {
 function viewBox() {
   if (tour.fullMap) return `0 0 ${MAP_W} ${MAP_H}`;
   const pts = CITIES.map(xy);
-  const pad = 70;
+  const pad = 55;
   let x0 = Math.min(...pts.map((p) => p[0])) - pad;
   let x1 = Math.max(...pts.map((p) => p[0])) + pad;
-  let y0 = Math.min(...pts.map((p) => p[1])) - pad - 40;
+  let y0 = Math.min(...pts.map((p) => p[1])) - pad - 30;
   let y1 = Math.max(...pts.map((p) => p[1])) + pad;
-  // Haritanın en-boy oranını koru
-  const ratio = MAP_W / MAP_H;
+  // Bölge haritası daha dik çerçevelenir ki duraklar birbirine girmesin
+  const ratio = 1.35;
   if ((x1 - x0) / (y1 - y0) < ratio) {
     const w = (y1 - y0) * ratio;
     const cx = (x0 + x1) / 2;
