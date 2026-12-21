@@ -155,18 +155,18 @@ const gd = (id, name, venue, songs, mult, label, fact) => ({
 });
 // Batman ve Şırnak için TRT repertuvarında anonim nota bulunamadı; bulununca eklenecek.
 export const GUNEYDOGU_CITIES = [
-  gd('gaziantep', 'Gaziantep', 'kahvehane', ['alli-yemenim'], 0.8, 'Isınma',
-    'Allı Yemenim, Nida Tüfekçi tarafından Gaziantep yöre ekibinden derlendi.'),
-  gd('kilis', 'Kilis', 'dugun', ['zeytin-yapragi'], 0.85, 'Kolay',
+  gd('kilis', 'Kilis', 'dugun', ['zeytin-yapragi'], 0.8, 'Isınma',
     'Zeytin Yaprağı Yeşil, TRT repertuvarına Nevin Akol tarafından kazandırılan bir Kilis türküsüdür.'),
+  gd('gaziantep', 'Gaziantep', 'kahvehane', ['alli-yemenim'], 0.85, 'Kolay',
+    'Allı Yemenim, Nida Tüfekçi tarafından Gaziantep yöre ekibinden derlendi.'),
   gd('adiyaman', 'Adıyaman', 'meydan', ['altin-yuzugum'], 0.9, 'Kolay',
     'Altın Yüzüğüm Kırıldı, Adıyamanlı Ragıp Binzat\'tan derlenen 2/4\'lük bir türküdür.'),
-  gd('siirt', 'Siirt', 'dugun', ['sira-sira-siniler'], 0.95, 'Orta',
-    'Sıra Sıra Siniler, Nida Tüfekçi tarafından Siirt yöre ekibinden derlendi.'),
-  gd('sanliurfa', 'Şanlıurfa', 'kahvehane', ['urfaliyam-ezelden'], 1.0, 'Orta',
+  gd('sanliurfa', 'Şanlıurfa', 'kahvehane', ['urfaliyam-ezelden'], 0.95, 'Orta',
     'Urfalıyam Ezelden, Muzaffer Sarısözen tarafından Urfa yöre ekibinden derlendi.'),
-  gd('mardin', 'Mardin', 'festival', ['mardin-kapi'], 1.0, 'Zor',
+  gd('mardin', 'Mardin', 'festival', ['mardin-kapi'], 1.0, 'Orta',
     'Mardin Kapı Şen Olur, TRT repertuvarına eski bir plak kaydından notaya alındı.'),
+  gd('siirt', 'Siirt', 'dugun', ['sira-sira-siniler'], 1.0, 'Zor',
+    'Sıra Sıra Siniler, Nida Tüfekçi tarafından Siirt yöre ekibinden derlendi.'),
   gd('diyarbakir', 'Diyarbakır', 'meydan', ['kirklar-dagi'], 1.05, 'Zor',
     'Kırklar Dağının Düzü (Suzan Suzi), Bedri Ayseli tarafından Diyarbakır\'da derlendi.'),
 ];
