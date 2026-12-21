@@ -1,0 +1,8 @@
+{
+  "appId": "com.ridegogames.piyanosahnesi",
+  "appName": "Piyano Sahnesi",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0b0c10"
+  }
+}

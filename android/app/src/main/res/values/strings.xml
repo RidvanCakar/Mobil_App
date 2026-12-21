@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Piyano Sahnesi</string>
+    <string name="title_activity_main">Piyano Sahnesi</string>
+    <string name="package_name">com.ridegogames.piyanosahnesi</string>
+    <string name="custom_url_scheme">com.ridegogames.piyanosahnesi</string>
+</resources>
