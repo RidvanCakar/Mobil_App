@@ -280,7 +280,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tour-map .land { stroke: #3a4560; stroke-width: calc(1.5px * var(--k, 1)); }
 .tour-map .route { fill: none; stroke: #5c6680; stroke-width: calc(4px * var(--k, 1)); stroke-dasharray: calc(12px * var(--k, 1)) calc(12px * var(--k, 1)); stroke-linecap: round; }
 .tour-map .route-done { fill: none; stroke: var(--gold); stroke-width: calc(6px * var(--k, 1)); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(232, 194, 106, 0.6)); }
-.pin { cursor: pointer; }
+.pin { cursor: pointer; outline: none; }
+.pin:focus-visible .pin-dot { stroke: #fff; stroke-width: 4; }
 .pin-hit { fill: transparent; }
 .pin-halo { fill: rgba(232, 194, 106, 0.18); }
 .pin-dot { fill: #2b3142; stroke: #6a7390; stroke-width: 2.5; }
