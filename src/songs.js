@@ -4,6 +4,7 @@ import { TURKU_DATA } from './turkuData.js';
 import { DOGU_DATA } from './turku/dogu.js';
 import { GUNEYDOGU_DATA } from './turku/guneydogu.js';
 import { IC_DATA } from './turku/ic.js';
+import { KARADENIZ_DATA } from './turku/karadeniz.js';
 
 function fixedSong(meta, source = SONG_DATA) {
   const data = source[meta.id];
@@ -67,7 +68,7 @@ function endlessSong(meta) {
 }
 
 const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
-const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA, ...GUNEYDOGU_DATA, ...IC_DATA };
+const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA, ...GUNEYDOGU_DATA, ...IC_DATA, ...KARADENIZ_DATA };
 const turku = (m) => fixedSong({ ...m, category: 'turku' }, ALL_TURKU);
 
 export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
@@ -110,6 +111,22 @@ export const SONGS = [
   turku({ id: 'bahcaya-biber', title: "Bahçaya Biber Ektim", composer: 'Anonim · Nevşehir', badge: 'Türkü', region: 'ic' }),
   turku({ id: 'dama-bulgur', title: "Dama Bulgur Sererler", composer: 'Anonim · Niğde', badge: 'Türkü', region: 'ic' }),
   turku({ id: 'yozgat-pinari', title: "Yozgat Pınarında Yudum Elimi", composer: 'Anonim · Yozgat', badge: 'Türkü', region: 'ic' }),
+  turku({ id: 'bel-bagimin', title: "Bel Bağımın Tokası", composer: 'Anonim · Trabzon', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'bir-turku', title: "Bir Türkü Diyeceğim", composer: 'Anonim · Rize', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'cift-candarma', title: "Çift Candarma Geliyor", composer: 'Anonim · Artvin', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'atmacayi', title: "Atmacayı Vurdular", composer: 'Anonim · Giresun', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'cambasinda', title: "Çambaşı'nda Çarşılar", composer: 'Anonim · Ordu', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'cebinde-cakisi', title: "Cebinde Çakısı Var", composer: 'Anonim · Samsun', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'buk-dibinde', title: "Bük Dibinde Yatarım", composer: 'Anonim · Sinop', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'armuttan', title: "Armuttan Kayacağım", composer: 'Anonim · Tokat', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'amasyanin-daglari', title: "Amasya'nın Dağları", composer: 'Anonim · Amasya', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'gide-gide', title: "Gide Gide Kunduram", composer: 'Anonim · Bartın', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'bayburt-daglari', title: "Bayburt Dağlarında", composer: 'Anonim · Bayburt', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'ada-yolu', title: "Ada Yolu Kestane", composer: 'Anonim · Bolu', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'cevahir-tasina', title: "Cevahir Taşına", composer: 'Anonim · Çorum', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'gel-cikalim', title: "Gel Çıkalım Tepelerden", composer: 'Anonim · Gümüşhane', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'guvercin-ucuverdi', title: "Güvercin Uçuverdi", composer: 'Anonim · Karabük', badge: 'Türkü', region: 'karadeniz' }),
+  turku({ id: 'kiraz-aldim', title: "Kiraz Aldım Dikmeden", composer: 'Anonim · Zonguldak', badge: 'Türkü', region: 'karadeniz' }),
   klasik({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
   klasik({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
   klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),

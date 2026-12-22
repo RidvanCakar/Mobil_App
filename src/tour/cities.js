@@ -213,18 +213,44 @@ const IC_LIST = [
     'Konservatuvar durağında klasik batı müziğinin en sevilen eserlerini seslendiriyorsun.'),
 ];
 
+
+// ---------------- Karadeniz Turnesi ----------------
+// Batı Karadeniz'den doğuya; final Trabzon'da. Düzce için TRT'de anonim nota bulunamadı.
+const kdCity = (id, name, venue, songs, fact) => ({ id: `kd-${id}`, map: id, name, region: 'Karadeniz', venue, songs, fact });
+const KD_LIST = [
+  kdCity('bolu', 'Bolu', 'kahvehane', ['ada-yolu'], 'Ada Yolu Kestane, Muzaffer Sarısözen\'in Emin Barın\'dan derlediği bir Bolu türküsüdür.'),
+  kdCity('zonguldak', 'Zonguldak', 'dugun', ['kiraz-aldim'], 'Kiraz Aldım Dikmeden, Zonguldak\'ın Devrek ilçesinden derlendi.'),
+  kdCity('bartin', 'Bartın', 'kahvehane', ['gide-gide'], 'Gide Gide Kunduram, Muzaffer Sarısözen tarafından Bartın\'da derlendi.'),
+  kdCity('karabuk', 'Karabük', 'meydan', ['guvercin-ucuverdi'], 'Güvercin Uçuverdi, 1948\'de Safranbolu\'da Ankara Devlet Konservatuvarı tarafından derlendi.'),
+  kdCity('kastamonu', 'Kastamonu', 'meydan', ['canakkale'], 'Çanakkale İçinde, en bilinen ağıt türkülerimizden biridir. Nota kaynağında Kastamonu yöresi olarak geçer.'),
+  kdCity('sinop', 'Sinop', 'kahvehane', ['buk-dibinde'], 'Bük Dibinde Yatarım, Sinop\'un Boyabat ilçesinden derlendi.'),
+  kdCity('corum', 'Çorum', 'dugun', ['cevahir-tasina'], 'Cevahir Taşına, Muzaffer Sarısözen\'in Çorum\'da derlediği bir türküdür.'),
+  kdCity('amasya', 'Amasya', 'festival', ['amasyanin-daglari'], 'Amasya\'nın Dağları, Ankara Devlet Konservatuvarı tarafından derlendi.'),
+  kdCity('tokat', 'Tokat', 'dugun', ['armuttan'], 'Armuttan Kayacağım, Zileli Halil\'den derlenmiş bir Tokat türküsüdür.'),
+  kdCity('samsun', 'Samsun', 'meydan', ['cebinde-cakisi'], 'Cebinde Çakısı Var, Samsun\'un Vezirköprü ilçesinden derlendi.'),
+  kdCity('ordu', 'Ordu', 'kahvehane', ['cambasinda'], 'Çambaşı, Ordu\'nun ünlü yaylasıdır; türkü adını buradan alır.'),
+  kdCity('giresun', 'Giresun', 'dugun', ['atmacayi'], 'Atmacayı Vurdular, Giresun\'un Görele ilçesine bağlı Çavuşlu köyünden derlendi.'),
+  kdCity('gumushane', 'Gümüşhane', 'meydan', ['gel-cikalim'], 'Gel Çıkalım Tepelerden, 5/8\'lik bir Gümüşhane türküsüdür.'),
+  kdCity('bayburt', 'Bayburt', 'kahvehane', ['bayburt-daglari'], 'Bayburt Dağlarında, 10/8\'lik bir yöre türküsüdür.'),
+  kdCity('artvin', 'Artvin', 'festival', ['cift-candarma'], 'Çift Candarma Geliyor, Muazzez Türing tarafından Artvin\'de derlendi.'),
+  kdCity('rize', 'Rize', 'dugun', ['bir-turku'], 'Bir Türkü Diyeceğim, 7/8\'lik bir Rize türküsüdür.'),
+  kdCity('trabzon', 'Trabzon', 'meydan', ['bel-bagimin'], 'Bel Bağımın Tokası, Ahmet Yamacı tarafından Trabzon\'da derlendi.'),
+];
+
 // ---------------- Tüm Türkiye Turnesi ----------------
 // Eklenen bütün şehirler tek rotada: batıdan doğuya, sonra güneydoğu, final İstanbul'da.
 // Yeni bölge eklendikçe şehirleri buraya kendiliğinden girer (ROUTE sırasına göre).
 const ROUTE = [
   'mugla', 'eskisehir', 'konya', 'karaman', 'aksaray', 'nigde', 'nevsehir', 'kayseri',
-  'kirsehir', 'kirikkale', 'ankara', 'cankiri', 'kastamonu', 'yozgat', 'sivas',
+  'kirsehir', 'kirikkale', 'ankara', 'bolu', 'zonguldak', 'bartin', 'karabuk', 'cankiri', 'kastamonu',
+  'sinop', 'corum', 'amasya', 'samsun', 'tokat', 'yozgat', 'sivas',
+  'ordu', 'giresun', 'trabzon', 'rize', 'artvin', 'gumushane', 'bayburt',
   'malatya', 'elazig', 'tunceli', 'erzincan', 'erzurum', 'kars', 'ardahan', 'igdir', 'agri',
   'van', 'hakkari', 'bitlis', 'mus', 'bingol',
   'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
   'kahramanmaras', 'istanbul',
 ];
-const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST];
+const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST];
 
 function levelAt(i, n) {
   const k = n > 1 ? i / (n - 1) : 0;
@@ -244,6 +270,15 @@ function buildTurkiye() {
 export const CITIES = buildTurkiye();
 
 export const IC_CITIES = IC_LIST.map((c, i) => ({ ...c, level: levelAt(i, IC_LIST.length) }));
+export const KD_CITIES = KD_LIST.map((c, i) => ({ ...c, level: levelAt(i, KD_LIST.length) }));
+export const KD_FINAL = {
+  id: 'final',
+  cityId: 'kd-trabzon',
+  venue: 'konser',
+  title: 'Karadeniz Finali: Trabzon Konseri',
+  songs: ['bel-bagimin', 'bir-turku', 'cebinde-cakisi', 'atmacayi', 'cift-candarma'],
+  level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
+};
 export const IC_FINAL = {
   id: 'final',
   cityId: 'ic-ankara',
@@ -258,6 +293,7 @@ export const IC_FINAL = {
 export const TOURS = [
   { id: 'turkiye', title: 'Tüm Türkiye Turnesi', short: 'Tüm Türkiye', cities: CITIES, final: FINAL, fullMap: true, unlock: 'count' },
   { id: 'ic', title: 'İç Anadolu Turnesi', short: 'İç Anadolu', cities: IC_CITIES, final: IC_FINAL },
+  { id: 'karadeniz', title: 'Karadeniz Turnesi', short: 'Karadeniz', cities: KD_CITIES, final: KD_FINAL },
   { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
   { id: 'guneydogu', title: 'Güneydoğu Anadolu Turnesi', short: 'Güneydoğu', cities: GUNEYDOGU_CITIES, final: GUNEYDOGU_FINAL },
 ].filter((t) => t.cities.length > 0);
