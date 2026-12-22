@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CITIES, FINAL, TOURS, DOGU_CITIES, GUNEYDOGU_CITIES, IC_CITIES, KD_CITIES, EG_CITIES, mapId } from '../src/tour/cities.js';
+import { CITIES, FINAL, TOURS, DOGU_CITIES, GUNEYDOGU_CITIES, IC_CITIES, KD_CITIES, EG_CITIES, AK_CITIES, mapId } from '../src/tour/cities.js';
 import { CITY_XY } from '../src/tour/turkeyMap.js';
 import { VENUES } from '../src/game/venues.js';
 import { SONGS } from '../src/songs.js';
@@ -133,7 +133,7 @@ test('Doğu turnesi ilerlemesi kendi durak listesiyle işler', () => {
 });
 
 test('bölge türküleri çalınabilir karolar üretir', () => {
-  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_CITIES, ...KD_CITIES, ...EG_CITIES]) {
+  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_CITIES, ...KD_CITIES, ...EG_CITIES, ...AK_CITIES]) {
     const song = SONGS.find((x) => x.id === c.songs[0]);
     if (song.category === 'klasik') continue;
     const run = song.create();
@@ -151,7 +151,7 @@ test('bölge türküleri çalınabilir karolar üretir', () => {
 test('Tüm Türkiye turnesi bütün bölge şehirlerini içerir, sayıyla açılır', () => {
   const tr = TOURS.find((t) => t.id === 'turkiye');
   const maps = new Set(tr.cities.map(mapId));
-  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_CITIES, ...KD_CITIES, ...EG_CITIES]) assert.ok(maps.has(mapId(c)), `${c.id} Tüm Türkiye'de yok`);
+  for (const c of [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_CITIES, ...KD_CITIES, ...EG_CITIES, ...AK_CITIES]) assert.ok(maps.has(mapId(c)), `${c.id} Tüm Türkiye'de yok`);
   assert.equal(tr.cities.at(-1).map ?? tr.cities.at(-1).id, 'istanbul');
   let p = P.emptyProgress();
   const third = tr.cities[2];
@@ -183,4 +183,10 @@ test('Ege turnesi 8 il, finali İzmir', () => {
   const eg = TOURS.find((t) => t.id === 'ege');
   assert.equal(eg.cities.length, 8);
   assert.equal(eg.final.cityId, 'eg-izmir');
+});
+
+test('Akdeniz turnesi 8 il, finali Antalya', () => {
+  const ak = TOURS.find((t) => t.id === 'akdeniz');
+  assert.equal(ak.cities.length, 8);
+  assert.equal(ak.final.cityId, 'ak-antalya');
 });

@@ -6,6 +6,7 @@ import { GUNEYDOGU_DATA } from './turku/guneydogu.js';
 import { IC_DATA } from './turku/ic.js';
 import { KARADENIZ_DATA } from './turku/karadeniz.js';
 import { EGE_DATA } from './turku/ege.js';
+import { AKDENIZ_DATA } from './turku/akdeniz.js';
 
 function fixedSong(meta, source = SONG_DATA) {
   const data = source[meta.id];
@@ -69,7 +70,7 @@ function endlessSong(meta) {
 }
 
 const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
-const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA, ...GUNEYDOGU_DATA, ...IC_DATA, ...KARADENIZ_DATA, ...EGE_DATA };
+const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA, ...GUNEYDOGU_DATA, ...IC_DATA, ...KARADENIZ_DATA, ...EGE_DATA, ...AKDENIZ_DATA };
 const turku = (m) => fixedSong({ ...m, category: 'turku' }, ALL_TURKU);
 
 export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
@@ -135,6 +136,13 @@ export const SONGS = [
   turku({ id: 'nalbandim', title: "Aman Aman Nalbandım", composer: 'Anonim · Manisa', badge: 'Türkü', region: 'ege' }),
   turku({ id: 'ay-bulutta', title: "Ay Bulutta Bulutta", composer: 'Anonim · Uşak', badge: 'Türkü', region: 'ege' }),
   turku({ id: 'afyonun-ortasinda', title: "Afyon'un Ortasında Kalesi", composer: 'Anonim · Afyonkarahisar', badge: 'Türkü', region: 'ege' }),
+  turku({ id: 'geyigin-avina', title: "Ben de Gittim Bir Geyiğin Avına", composer: 'Anonim · Adana', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'mor-uzumu', title: "Antalya'nın Mor Üzümü", composer: 'Anonim · Antalya', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'armut-dalda', title: "Armut Dalda Esniyor", composer: 'Anonim · Burdur', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'al-mendili', title: "Al Mendili", composer: 'Anonim · Hatay', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'ayva-dibi', title: "Ayva Dibi Serin Olur", composer: 'Anonim · Isparta', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'ak-devem', title: "Ak Devem Düzden Gelir", composer: 'Anonim · Mersin', badge: 'Türkü', region: 'akdeniz' }),
+  turku({ id: 'maras-uc-ayagi', title: "Maraş Üç Ayağı", composer: 'Anonim · Osmaniye', badge: 'Türkü', region: 'akdeniz' }),
   klasik({ id: 'fur-elise', title: 'Für Elise', composer: 'Ludwig van Beethoven', badge: 'Klasik' }),
   klasik({ id: 'turk-marsi', title: 'Türk Marşı (Rondo Alla Turca)', composer: 'W. A. Mozart', badge: 'Allegretto' }),
   klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),

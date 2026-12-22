@@ -252,6 +252,21 @@ const EG_LIST = [
   egCity('izmir', 'İzmir', 'meydan', ['abacilar'], 'Abacılar İnişi, İzmir\'in Bergama ilçesinden derlenmiş bir zeybektir.'),
 ];
 
+
+// ---------------- Akdeniz Turnesi ----------------
+// Kahramanmaraş'tan Hatay'a, oradan kıyı boyunca batıya; final Antalya'da.
+const akCity = (id, name, venue, songs, fact) => ({ id: `ak-${id}`, map: id, name, region: 'Akdeniz', venue, songs, fact });
+const AK_LIST = [
+  akCity('kahramanmaras', 'Kahramanmaraş', 'meydan', ['cesmi-siyahim'], 'İşte Gidiyorum Çeşmi Siyahım, Kahramanmaraş yöresine ait anonim bir türküdür. Çeşm-i siyah: kara göz.'),
+  akCity('osmaniye', 'Osmaniye', 'dugun', ['maras-uc-ayagi'], 'Maraş Üç Ayağı, zurna ve davulla çalınan bir oyun havasıdır; Dörtyollu Ali ve Metin Küpeli\'den derlendi.'),
+  akCity('hatay', 'Hatay', 'dugun', ['al-mendili'], 'Al Mendili, Antakya\'nın Şenköy yöresinden derlenmiş bir halaydır.'),
+  akCity('adana', 'Adana', 'kahvehane', ['geyigin-avina'], 'Ben de Gittim Bir Geyiğin Avına, Ahmet Yamacı\'nın Aziz Şenses\'ten derlediği bir Adana türküsüdür.'),
+  akCity('mersin', 'Mersin', 'meydan', ['ak-devem'], 'Ak Devem Düzden Gelir, Mersin\'in Silifke ve Anamur yöresinden derlendi.'),
+  akCity('isparta', 'Isparta', 'kahvehane', ['ayva-dibi'], 'Ayva Dibi Serin Olur, Isparta\'nın Eğirdir ilçesinden Muzaffer Sarısözen tarafından derlendi.'),
+  akCity('burdur', 'Burdur', 'dugun', ['armut-dalda'], 'Armut Dalda Esniyor, Burdur\'un Tefenni ilçesinden derlenmiş 9/8\'lik bir türküdür.'),
+  akCity('antalya', 'Antalya', 'meydan', ['mor-uzumu'], 'Antalya\'nın Mor Üzümü, Antalya\'nın Akseki ilçesinden derlendi.'),
+];
+
 // ---------------- Tüm Türkiye Turnesi ----------------
 // Eklenen bütün şehirler tek rotada: batıdan doğuya, sonra güneydoğu, final İstanbul'da.
 // Yeni bölge eklendikçe şehirleri buraya kendiliğinden girer (ROUTE sırasına göre).
@@ -264,9 +279,10 @@ const ROUTE = [
   'malatya', 'elazig', 'tunceli', 'erzincan', 'erzurum', 'kars', 'ardahan', 'igdir', 'agri',
   'van', 'hakkari', 'bitlis', 'mus', 'bingol',
   'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
-  'kahramanmaras', 'istanbul',
+  'hatay', 'osmaniye', 'kahramanmaras', 'adana', 'mersin', 'antalya', 'burdur', 'isparta',
+  'istanbul',
 ];
-const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST, ...EG_LIST];
+const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST, ...EG_LIST, ...AK_LIST];
 
 function levelAt(i, n) {
   const k = n > 1 ? i / (n - 1) : 0;
@@ -286,6 +302,15 @@ function buildTurkiye() {
 export const CITIES = buildTurkiye();
 
 export const IC_CITIES = IC_LIST.map((c, i) => ({ ...c, level: levelAt(i, IC_LIST.length) }));
+export const AK_CITIES = AK_LIST.map((c, i) => ({ ...c, level: levelAt(i, AK_LIST.length) }));
+export const AK_FINAL = {
+  id: 'final',
+  cityId: 'ak-antalya',
+  venue: 'konser',
+  title: 'Akdeniz Finali: Antalya Konseri',
+  songs: ['mor-uzumu', 'cesmi-siyahim', 'geyigin-avina', 'ayva-dibi', 'al-mendili'],
+  level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
+};
 export const EG_CITIES = EG_LIST.map((c, i) => ({ ...c, level: levelAt(i, EG_LIST.length) }));
 export const EG_FINAL = {
   id: 'final',
@@ -319,6 +344,7 @@ export const TOURS = [
   { id: 'turkiye', title: 'Tüm Türkiye Turnesi', short: 'Tüm Türkiye', cities: CITIES, final: FINAL, fullMap: true, unlock: 'count' },
   { id: 'ic', title: 'İç Anadolu Turnesi', short: 'İç Anadolu', cities: IC_CITIES, final: IC_FINAL },
   { id: 'ege', title: 'Ege Turnesi', short: 'Ege', cities: EG_CITIES, final: EG_FINAL },
+  { id: 'akdeniz', title: 'Akdeniz Turnesi', short: 'Akdeniz', cities: AK_CITIES, final: AK_FINAL },
   { id: 'karadeniz', title: 'Karadeniz Turnesi', short: 'Karadeniz', cities: KD_CITIES, final: KD_FINAL },
   { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
   { id: 'guneydogu', title: 'Güneydoğu Anadolu Turnesi', short: 'Güneydoğu', cities: GUNEYDOGU_CITIES, final: GUNEYDOGU_FINAL },
