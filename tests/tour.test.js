@@ -208,3 +208,10 @@ test('Marmara turnesi 10 il, finali İstanbul', () => {
   assert.equal(mr.cities.length, 11);
   assert.equal(mr.final.cityId, 'mr-istanbul');
 });
+
+test('81 ilin her birinde kendine ait bir türkü var', () => {
+  const firsts = CITIES.map((c) => c.songs[0]);
+  assert.equal(CITIES.length, 81);
+  assert.equal(new Set(firsts).size, 81);
+  for (const id of firsts) assert.equal(SONGS.find((s) => s.id === id).category, 'turku', id);
+});

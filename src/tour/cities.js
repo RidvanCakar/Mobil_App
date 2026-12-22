@@ -26,9 +26,9 @@ const BASE_CITIES = [
     name: 'Ankara',
     region: 'İç Anadolu',
     venue: 'konservatuvar',
-    songs: ['fur-elise', 'nese', 'prelude'],
+    songs: ['fidayda', 'fur-elise', 'nese', 'prelude'],
     level: { mult: 0.9, chords: true, wide: false, label: 'Orta' },
-    fact: 'Konservatuvar durağında klasik batı müziğinin en sevilen eserlerini seslendiriyorsun.',
+    fact: 'Fidayda (Hüdayda), Nida Tüfekçi tarafından 1954\'te Ankara\'da derlendi. Konservatuvarda klasik eserler de çalabilirsin.',
   },
   {
     id: 'kastamonu',
@@ -215,8 +215,8 @@ const IC_LIST = [
     'Allı Turnam, Kırıkkale\'nin Keskin ilçesinden Muzaffer Sarısözen tarafından derlendi.'),
   icCity('cankiri', 'Çankırı', 'meydan', ['cira-cattim'],
     'Çıra Çattım Yanmadı, Çankırı\'nın Çerkeş ilçesinden derlenmiş 2/4\'lük bir türküdür.'),
-  icCity('ankara', 'Ankara', 'konservatuvar', ['fur-elise', 'nese', 'prelude'],
-    'Konservatuvar durağında klasik batı müziğinin en sevilen eserlerini seslendiriyorsun.'),
+  icCity('ankara', 'Ankara', 'konservatuvar', ['fidayda', 'fur-elise', 'nese', 'prelude'],
+    'Fidayda (Hüdayda), Nida Tüfekçi tarafından 1954\'te Ankara\'da derlendi. Konservatuvarda klasik eserler de çalabilirsin.'),
 ];
 
 

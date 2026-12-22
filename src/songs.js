@@ -112,6 +112,7 @@ export const SONGS = [
   turku({ id: 'bahcaya-biber', title: "Bahçaya Biber Ektim", composer: 'Anonim · Nevşehir', badge: 'Türkü', region: 'ic' }),
   turku({ id: 'dama-bulgur', title: "Dama Bulgur Sererler", composer: 'Anonim · Niğde', badge: 'Türkü', region: 'ic' }),
   turku({ id: 'yozgat-pinari', title: "Yozgat Pınarında Yudum Elimi", composer: 'Anonim · Yozgat', badge: 'Türkü', region: 'ic' }),
+  turku({ id: 'fidayda', title: 'Fidayda (Hüdayda)', composer: 'Anonim · Ankara', badge: 'Türkü', region: 'ic' }),
   turku({ id: 'bel-bagimin', title: "Bel Bağımın Tokası", composer: 'Anonim · Trabzon', badge: 'Türkü', region: 'karadeniz' }),
   turku({ id: 'bir-turku', title: "Bir Türkü Diyeceğim", composer: 'Anonim · Rize', badge: 'Türkü', region: 'karadeniz' }),
   turku({ id: 'cift-candarma', title: "Çift Candarma Geliyor", composer: 'Anonim · Artvin', badge: 'Türkü', region: 'karadeniz' }),
