@@ -180,17 +180,51 @@ export const GUNEYDOGU_FINAL = {
   level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
 };
 
+
+// ---------------- İç Anadolu Turnesi ----------------
+// Batıdan (Eskişehir) güneye, Kapadokya'ya, doğuya; final Ankara'da.
+const icCity = (id, name, venue, songs, fact) => ({ id: `ic-${id}`, map: id, name, region: 'İç Anadolu', venue, songs, fact });
+const IC_LIST = [
+  icCity('eskisehir', 'Eskişehir', 'dugun', ['odam-kirec'],
+    'Odam Kireç Tutmuyor, Eskişehir yöresine ait anonim bir türküdür. Ritmi 10/8\'lik aksaktır.'),
+  icCity('konya', 'Konya', 'meydan', ['cek-deveci'],
+    'Çek Deveci, Konya\'nın Karapınar ilçesinden Ankara Devlet Konservatuvarı tarafından derlendi.'),
+  icCity('karaman', 'Karaman', 'kahvehane', ['avdan-dagi'],
+    'Avdan Dağı Karlı Buzlu, Karaman\'ın Taşkale köyünde Meryem Tekin\'den derlendi.'),
+  icCity('aksaray', 'Aksaray', 'dugun', ['guvercinim'],
+    'Güvercinim Süt Beyaz, Aksaray\'ın Ortaköy ilçesinde Belkıs Akkale tarafından derlendi.'),
+  icCity('nigde', 'Niğde', 'kahvehane', ['dama-bulgur'],
+    'Dama Bulgur Sererler, Nida Tüfekçi\'nin Niğde\'de derlediği bir türküdür.'),
+  icCity('nevsehir', 'Nevşehir', 'festival', ['bahcaya-biber'],
+    'Bahçaya Biber Ektim, Nevşehir\'in Hacıbektaş ilçesine bağlı İlicek köyünden derlendi.'),
+  icCity('kayseri', 'Kayseri', 'dugun', ['erkilet-guzeli'],
+    'Erkilet Güzeli, adını Kayseri\'nin bağlarıyla ünlü Erkilet beldesinden alır.'),
+  icCity('sivas', 'Sivas', 'dugun', ['aksam-olur'],
+    'Akşam Olur Karanlığa Kalırsın, Sivas\'ın Divriği yöresine ait anonim bir türküdür.'),
+  icCity('yozgat', 'Yozgat', 'kahvehane', ['yozgat-pinari'],
+    'Yozgat Pınarında Yudum Elimi, Yozgatlı Hediye Hanım\'dan derlendi.'),
+  icCity('kirsehir', 'Kırşehir', 'meydan', ['kirsehirin-gulleri'],
+    'Kırşehir\'in Gülleri, Muzaffer Sarısözen\'in Şemsi Yastıman\'dan derlediği bir güzellemedir.'),
+  icCity('kirikkale', 'Kırıkkale', 'dugun', ['alli-turnam'],
+    'Allı Turnam, Kırıkkale\'nin Keskin ilçesinden Muzaffer Sarısözen tarafından derlendi.'),
+  icCity('cankiri', 'Çankırı', 'meydan', ['cira-cattim'],
+    'Çıra Çattım Yanmadı, Çankırı\'nın Çerkeş ilçesinden derlenmiş 2/4\'lük bir türküdür.'),
+  icCity('ankara', 'Ankara', 'konservatuvar', ['fur-elise', 'nese', 'prelude'],
+    'Konservatuvar durağında klasik batı müziğinin en sevilen eserlerini seslendiriyorsun.'),
+];
+
 // ---------------- Tüm Türkiye Turnesi ----------------
 // Eklenen bütün şehirler tek rotada: batıdan doğuya, sonra güneydoğu, final İstanbul'da.
 // Yeni bölge eklendikçe şehirleri buraya kendiliğinden girer (ROUTE sırasına göre).
 const ROUTE = [
-  'mugla', 'eskisehir', 'ankara', 'kastamonu', 'sivas',
+  'mugla', 'eskisehir', 'konya', 'karaman', 'aksaray', 'nigde', 'nevsehir', 'kayseri',
+  'kirsehir', 'kirikkale', 'ankara', 'cankiri', 'kastamonu', 'yozgat', 'sivas',
   'malatya', 'elazig', 'tunceli', 'erzincan', 'erzurum', 'kars', 'ardahan', 'igdir', 'agri',
   'van', 'hakkari', 'bitlis', 'mus', 'bingol',
   'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
   'kahramanmaras', 'istanbul',
 ];
-const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES];
+const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST];
 
 function levelAt(i, n) {
   const k = n > 1 ? i / (n - 1) : 0;
@@ -209,10 +243,21 @@ function buildTurkiye() {
 
 export const CITIES = buildTurkiye();
 
+export const IC_CITIES = IC_LIST.map((c, i) => ({ ...c, level: levelAt(i, IC_LIST.length) }));
+export const IC_FINAL = {
+  id: 'final',
+  cityId: 'ic-ankara',
+  venue: 'konser',
+  title: 'İç Anadolu Finali: Ankara Konseri',
+  songs: ['cek-deveci', 'erkilet-guzeli', 'kirsehirin-gulleri', 'yozgat-pinari', 'odam-kirec'],
+  level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
+};
+
 // Turneler: her biri kendi durakları, finali ve kayıt anahtarıyla.
 // unlock: 'count' -> tamamlanan durak sayısı kadar durak açılır (araya şehir eklenince ilerleme bozulmaz)
 export const TOURS = [
   { id: 'turkiye', title: 'Tüm Türkiye Turnesi', short: 'Tüm Türkiye', cities: CITIES, final: FINAL, fullMap: true, unlock: 'count' },
+  { id: 'ic', title: 'İç Anadolu Turnesi', short: 'İç Anadolu', cities: IC_CITIES, final: IC_FINAL },
   { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
   { id: 'guneydogu', title: 'Güneydoğu Anadolu Turnesi', short: 'Güneydoğu', cities: GUNEYDOGU_CITIES, final: GUNEYDOGU_FINAL },
 ].filter((t) => t.cities.length > 0);
