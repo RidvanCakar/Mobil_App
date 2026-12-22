@@ -23,7 +23,7 @@ export class GameScene extends Phaser.Scene {
   init(data) {
     // { song, diff, onEnd, onExit, concert?: { venue }, labels?: { [şarkıId]: başlık } }
     this.cfg = data;
-    this.track = data.song.create();
+    this.track = data.song.create({ mult: data.diff.mult, minGap: data.diff.minGap });
     this.diff = data.diff;
   }
 
@@ -276,12 +276,15 @@ export class GameScene extends Phaser.Scene {
   spawnEvent(ev) {
     // Karolar arası mesafe müziğin süresiyle orantılı: ritim doğru kalsın
     const spacing = (ev.d / this.track.tileBeat) * SLOT;
-    const h = Math.min(spacing, SLOT * 2);
-    const isDouble = this.diff.chords && ev.accent && this.nextEvent - this.lastDouble >= 4 && this.nextEvent > 0;
+    // Karonun boyu sesin süresidir; sus varsa ardında boşluk kalır
+    const body = ((ev.len ?? ev.d) / this.track.tileBeat) * SLOT;
+    const h = ev.run ? body : Math.min(body, SLOT * 2);
+    const long = ev.run || body > SLOT * 1.2;
+    const isDouble = this.diff.chords && !long && ev.accent && this.nextEvent - this.lastDouble >= 4 && this.nextEvent > 0;
     if (isDouble) this.lastDouble = this.nextEvent;
     const count = isDouble ? 2 : 1;
     const lanes = this.pickLanes(count);
-    const group = { idx: this.nextEvent, tiles: [], remaining: count, notes: ev.notes, played: false, label: ev.label };
+    const group = { idx: this.nextEvent, tiles: [], remaining: count, notes: ev.notes, played: false, label: ev.label, run: ev.run };
     const y = this.spawnY - h / 2;
 
     lanes.forEach((lane) => {
@@ -291,11 +294,19 @@ export class GameScene extends Phaser.Scene {
       tile.h = h;
       tile.group = group;
       tile.hit = false;
-      tile.long = spacing > SLOT * 1.2;
+      tile.long = long;
       if (tile.long) {
         // Uzun karo: ortada ince çizgi, altta "basılı tut" noktası
         tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, GOLD, 0.35).setDepth(2);
         tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, GOLD, 0.8).setDepth(2);
+        if (ev.run) {
+          // Hızlı geçit: her nota karonun üstünde kendi yerinde küçük bir nokta
+          const offs = [...new Set(ev.notes.map((n) => n[1]))].filter((o) => o > 0);
+          tile.lastOnset = (Math.max(...offs) / this.track.tileBeat) * SLOT;
+          tile.beads = offs.map((o) =>
+            this.add.circle(tile.x, y + h / 2 - Math.max(40, (o / this.track.tileBeat) * SLOT), 8, GOLD, 0.9).setDepth(2)
+          );
+        }
       }
       group.tiles.push(tile);
       this.tiles.push(tile);
@@ -319,13 +330,15 @@ export class GameScene extends Phaser.Scene {
     t.y += dy;
     if (t.mark) t.mark.y += dy;
     if (t.dot) t.dot.y += dy;
+    t.beads?.forEach((b) => (b.y += dy));
   }
 
   removeTile(t) {
     this.tiles = this.tiles.filter((x) => x !== t);
     if (t.mark) t.mark.destroy();
     if (t.dot) t.dot.destroy();
-    t.mark = t.dot = null;
+    t.beads?.forEach((b) => b.destroy());
+    t.mark = t.dot = t.beads = null;
   }
 
   // ---------- Oynanış ----------
@@ -374,8 +387,8 @@ export class GameScene extends Phaser.Scene {
     t.hit = true;
     const g = t.group;
     if (!g.played) {
-      // Karonun müzik parçası: ezgi + eşlik, gerçek ritmiyle
-      playChunk(g.notes, this.secPerBeat);
+      // Tek nota ya da (uzun karoda) basılı tutuldukça çalan hızlı geçit
+      g.sound = playChunk(g.notes, this.secPerBeat);
       g.played = true;
       if (g.label) this.showLabel(g.label);
       if (this.concert) this.handleConcert(this.concert.hit());
@@ -413,6 +426,7 @@ export class GameScene extends Phaser.Scene {
     for (const hd of this.holds) {
       if (hd.key !== key || hd.ended) continue;
       hd.ended = true;
+      if (hd.tile.group.run) hd.tile.group.sound?.release(); // parmak kalktı: kalan notalar çalmaz
       if (hd.progress >= 0.5) {
         this.score += 1;
         this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+1', '#c7cad6');
@@ -426,7 +440,8 @@ export class GameScene extends Phaser.Scene {
     hd.ended = true;
     this.score += 2;
     this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+2 Tam!', '#e8c26a');
-    if (this.concert) this.handleConcert(this.concert.holdComplete());
+    // Coşku artar ama alkış çalınmaz: uzun karolar sık, alkış ezginin üstüne binmesin
+    if (this.concert) this.handleConcert(this.concert.holdComplete().filter((e) => e.type !== 'applause'));
     hd.tile.setFillStyle(GOLD, 1);
     this.tweens.add({ targets: [hd.tile, hd.fill], alpha: 0, duration: 250 });
     this.updateHud();
@@ -440,14 +455,15 @@ export class GameScene extends Phaser.Scene {
       if (!hd.ended) {
         // Karo aşağı indikçe dolar; tamamen dolunca bonus
         const moved = t.y + t.h / 2 - hd.b0;
-        hd.progress = Phaser.Math.Clamp((moved + SLOT * 0.35) / t.h, 0.15, 1);
+        // Hızlı geçitte son nota da çalınca tamamlanır; tek uzun notada biraz erken bırakmak serbest
+        hd.progress = Phaser.Math.Clamp(t.group.run ? moved / (t.lastOnset + 12) : (moved + SLOT * 0.35) / t.h, 0.15, 1);
         hd.fill.scaleY = hd.progress;
         if (hd.progress >= 1) this.completeHold(hd);
       }
     }
     // Ekrandan çıkanları temizle
     this.holds = this.holds.filter((hd) => {
-      if (hd.tile.y - hd.tile.h / 2 > H) {
+      if (hd.tile.y - hd.tile.h / 2 > H && (hd.ended || !hd.tile.group.run)) {
         hd.tile.destroy();
         hd.fill.destroy();
         return false;
@@ -535,7 +551,7 @@ export class GameScene extends Phaser.Scene {
       const shift = tile.y + tile.h / 2 - (H - 30);
       if (shift > 0) {
         for (const t of this.tiles) {
-          this.tweens.add({ targets: t.mark ? [t, t.mark] : t, y: `-=${shift}`, duration: 250 });
+          this.tweens.add({ targets: [t, t.mark, t.dot, ...(t.beads ?? [])].filter(Boolean), y: `-=${shift}`, duration: 250 });
         }
       }
       tile.setFillStyle(RED, 1);

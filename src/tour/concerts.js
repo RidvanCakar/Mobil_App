@@ -16,6 +16,7 @@ export function tourDifficulty(level) {
     hint: '',
     chords: level.chords,
     wide: level.wide,
+    minGap: level.wide ? 0.28 : 0.22, // iki dokunuş arası en az saniye
     noFail: false,
     lives: Infinity,
   };

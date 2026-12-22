@@ -1,9 +1,10 @@
 // Büyük Final için türkülerden potpuri oluşturur.
 // Her türkünün ilk ~18 saniyesi (ölçü sınırında kesilerek) art arda çalınır.
 // Farklı tempolar korunur: vuruşlar ortak bir tempoya ölçeklenir, böylece saniye cinsinden süreler aynı kalır.
-import { TURKU_DATA } from '../turkuData.js';
+import { ALL_TURKU } from '../turku/all.js';
+import { retile } from '../game/retile.js';
 
-export function buildMedleyTiles(ids, { targetBpm = 90, excerptSec = 18, gapBeats = 1.5, data = TURKU_DATA } = {}) {
+export function buildMedleyTiles(ids, { targetBpm = 90, excerptSec = 18, gapBeats = 1.5, data = ALL_TURKU } = {}) {
   const tiles = [];
   let start = 0;
   ids.forEach((id, idx) => {
@@ -22,6 +23,7 @@ export function buildMedleyTiles(ids, { targetBpm = 90, excerptSec = 18, gapBeat
         t: start + t * f,
         d: (end - t) * f + (i === seg.length - 1 && !isLast ? gapBeats : 0),
         accent: i === 0 ? 1 : accent,
+        beat: f, // türkünün kendi vuruşu, ortak tempoda
         notes: notes
           .filter(([, off]) => t + off < cut - 1e-6)
           .map(([m, off, dur, v]) => [m, off * f, Math.min(dur, cut - t - off) * f, v]),
@@ -33,7 +35,7 @@ export function buildMedleyTiles(ids, { targetBpm = 90, excerptSec = 18, gapBeat
     if (isLast) {
       // Son türkünün kapanış akoru
       const [, d, , notes] = song.tiles[song.tiles.length - 1];
-      tiles.push({ t: start, d: d * f, accent: 1, notes: notes.map(([m, off, dur, v]) => [m, off * f, dur * f, v]) });
+      tiles.push({ t: start, d: d * f, accent: 1, beat: f, notes: notes.map(([m, off, dur, v]) => [m, off * f, dur * f, v]) });
     }
   });
   return tiles;
@@ -47,6 +49,9 @@ export function createMedleySong({ id = 'final', title, ids, targetBpm = 90 }) {
     composer: 'Anonim · Türkiye turnesi',
     badge: 'Final',
     bpm: targetBpm,
-    create: () => ({ total: tiles.length, tileBeat: 0.5, next: (i) => tiles[i] ?? null }),
+    create({ mult, minGap } = {}) {
+      const out = retile(tiles, { bpm: targetBpm, mult, minGap, melodyOnly: true });
+      return { total: out.length, tileBeat: 0.5, next: (i) => out[i] ?? null };
+    },
   };
 }

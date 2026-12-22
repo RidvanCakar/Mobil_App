@@ -131,9 +131,10 @@ function voice(midi, when, dur, velocity) {
  * Bir karonun müzik parçasını çalar.
  * notes: [[midi, gecikme(vuruş), süre(vuruş), şiddet(0-1)], ...]
  * secPerBeat: bir vuruşun saniye cinsinden süresi (tempo ve zorluk hızına göre)
+ * Dönen nesnenin release() metodu kalan notaları iptal eder, çalanı söndürür (uzun karo erken bırakılınca).
  */
 export function playChunk(notes, secPerBeat) {
-  if (!ctx || muted) return;
+  if (!ctx || muted) return { release() {} };
   const now = ctx.currentTime + 0.005;
   // Oyuncu bir sonraki karoya erken bastıysa, önceki parçanın henüz çalmamış notalarını iptal et
   for (const p of pending) {
@@ -146,11 +147,37 @@ export function playChunk(notes, secPerBeat) {
     }
   }
   pending = [];
+  const voices = [];
   for (const [midi, off, dur, vel] of notes) {
     const when = now + off * secPerBeat;
     const src = voice(midi, when, Math.max(0.12, dur * secPerBeat), vel);
+    voices.push({ src, when });
     if (off > 0) pending.push({ src, when });
   }
+  return {
+    release() {
+      const t = ctx.currentTime;
+      for (const { src, when } of voices) {
+        try {
+          if (when > t) {
+            src.stop();
+            continue;
+          }
+          const g = src.gainNode.gain;
+          if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+          else {
+            const v = g.value;
+            g.cancelScheduledValues(t);
+            g.setValueAtTime(v, t);
+          }
+          g.setTargetAtTime(0, t, 0.07);
+          src.stop(t + 0.45);
+        } catch {
+          /* zaten bitmiş */
+        }
+      }
+    },
+  };
 }
 
 // Serbest çalma: tuşa basılı tuttukça çalar, bırakınca söner. Dönen nesnenin release() metodunu çağır.

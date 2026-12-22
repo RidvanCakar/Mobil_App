@@ -1,14 +1,7 @@
 // Eser listesi. Nota verileri songData.js içinde (Mutopia Project'in serbest lisanslı notalarından üretildi).
 import { SONG_DATA } from './songData.js';
-import { TURKU_DATA } from './turkuData.js';
-import { DOGU_DATA } from './turku/dogu.js';
-import { GUNEYDOGU_DATA } from './turku/guneydogu.js';
-import { IC_DATA } from './turku/ic.js';
-import { KARADENIZ_DATA } from './turku/karadeniz.js';
-import { EGE_DATA } from './turku/ege.js';
-import { AKDENIZ_DATA } from './turku/akdeniz.js';
-import { MARMARA_DATA } from './turku/marmara.js';
-import { EKSIK_DATA } from './turku/eksik.js';
+import { ALL_TURKU } from './turku/all.js';
+import { retile } from './game/retile.js';
 
 function fixedSong(meta, source = SONG_DATA) {
   const data = source[meta.id];
@@ -16,7 +9,11 @@ function fixedSong(meta, source = SONG_DATA) {
   return {
     ...meta,
     bpm: data.bpm,
-    create: () => ({ total: tiles.length, tileBeat: data.tileBeat, next: (i) => tiles[i] ?? null }),
+    // Karolar seçilen hıza göre bölünür: yavaşta daha çok tek nota, hızlıda daha çok uzun karo
+    create({ mult, minGap } = {}) {
+      const out = retile(tiles, { bpm: data.bpm, mult, minGap, melodyOnly: meta.category === 'turku' });
+      return { total: out.length, tileBeat: 0.5, next: (i) => out[i] ?? null };
+    },
   };
 }
 
@@ -52,7 +49,8 @@ function endlessSong(meta) {
         const notes = [[mel, 0, d, 0.72]];
         if (pos === 0) {
           notes.push([ROOTS[bar], 0, 4, 0.6]);
-          CHORDS[bar].forEach((n, i) => notes.push([n, 0.5 + i * 0.5, 3 - i * 0.5, 0.32]));
+        } else if (pos <= 3) {
+          notes.push([CHORDS[bar][pos - 1], 0, 2, 0.32]); // akor sesleri de yalnızca dokunuşla gelir
         }
         const tile = { t, d, accent: pos === 0 ? 1 : 0, notes };
         t += d;
@@ -72,7 +70,6 @@ function endlessSong(meta) {
 }
 
 const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
-const ALL_TURKU = { ...TURKU_DATA, ...DOGU_DATA, ...GUNEYDOGU_DATA, ...IC_DATA, ...KARADENIZ_DATA, ...EGE_DATA, ...AKDENIZ_DATA, ...MARMARA_DATA, ...EKSIK_DATA };
 const turku = (m) => fixedSong({ ...m, category: 'turku' }, ALL_TURKU);
 
 export const CATEGORIES = { klasik: 'KLASİK ESERLER', turku: 'TÜRKÜLER' };
@@ -176,8 +173,8 @@ export const SONGS = [
 ];
 
 export const DIFFICULTIES = [
-  { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', chords: false, wide: true, noFail: true, lives: Infinity },
-  { id: 'chill', name: 'Rahat', mult: 0.78, tag: '3 can', hint: 'Geniş aralık · 3 can', chords: false, wide: true, noFail: false, lives: 3 },
-  { id: 'normal', name: 'Normal', mult: 1.0, tag: '3 can', hint: '3 can · çift karolar', chords: true, wide: false, noFail: false, lives: 3 },
-  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Tek can', hint: 'Hızlı · tek can', chords: true, wide: false, noFail: false, lives: 1 },
+  { id: 'gentle', name: 'Yumuşak', mult: 0.55, tag: 'Kaybetmek yok', hint: 'Yavaş · hata yapsan da devam', minGap: 0.36, chords: false, wide: true, noFail: true, lives: Infinity },
+  { id: 'chill', name: 'Rahat', mult: 0.78, tag: '3 can', hint: 'Geniş aralık · 3 can', minGap: 0.28, chords: false, wide: true, noFail: false, lives: 3 },
+  { id: 'normal', name: 'Normal', mult: 1.0, tag: '3 can', hint: '3 can · çift karolar', minGap: 0.22, chords: true, wide: false, noFail: false, lives: 3 },
+  { id: 'virtuoso', name: 'Virtüöz', mult: 1.32, tag: 'Tek can', hint: 'Hızlı · tek can', minGap: 0.15, chords: true, wide: false, noFail: false, lives: 1 },
 ];

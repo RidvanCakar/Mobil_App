@@ -5,6 +5,7 @@ import { CITY_XY } from '../src/tour/turkeyMap.js';
 import { VENUES } from '../src/game/venues.js';
 import { SONGS } from '../src/songs.js';
 import * as P from '../src/tour/progress.js';
+import { concertParams } from '../src/tour/concerts.js';
 import { buildMedleyTiles } from '../src/tour/medley.js';
 import { TURKU_DATA } from '../src/turkuData.js';
 
@@ -137,14 +138,25 @@ test('bölge türküleri çalınabilir karolar üretir', () => {
     const song = SONGS.find((x) => x.id === c.songs[0]);
     if (song.category === 'klasik') continue;
     const run = song.create();
-    assert.ok(run.total > 100, `${song.id} çok kısa`);
     let prev = -1;
+    let notes = 0;
     for (let i = 0; i < run.total; i++) {
       const tile = run.next(i);
       assert.ok(tile.t > prev, `${song.id} karo sırası`);
       assert.ok(tile.notes.length > 0);
       prev = tile.t;
+      notes += tile.notes.length;
     }
+    assert.ok(notes > 85, `${song.id} çok kısa (${notes} nota)`);
+  }
+});
+
+test('her turnenin finali açılır', () => {
+  for (const t of TOURS) {
+    const { song, diff } = concertParams(t.final.id, null, t);
+    const run = song.create(diff);
+    const labels = Array.from({ length: run.total }, (_, i) => run.next(i).label).filter(Boolean);
+    assert.deepEqual(labels, t.final.songs, t.id);
   }
 });
 
