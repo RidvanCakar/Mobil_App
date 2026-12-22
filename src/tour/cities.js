@@ -237,11 +237,27 @@ const KD_LIST = [
   kdCity('trabzon', 'Trabzon', 'meydan', ['bel-bagimin'], 'Bel Bağımın Tokası, Ahmet Yamacı tarafından Trabzon\'da derlendi.'),
 ];
 
+
+// ---------------- Ege Turnesi ----------------
+// Muğla'dan başlayıp iç Ege'yi dolaşır; final İzmir'de.
+const egCity = (id, name, venue, songs, fact) => ({ id: `eg-${id}`, map: id, name, region: 'Ege', venue, songs, fact });
+const EG_LIST = [
+  egCity('mugla', 'Muğla', 'kahvehane', ['cokertme'], 'Çökertme, Bodrum ve Milas çevresinde ağızdan ağıza yayılarak bugüne ulaşmış anonim bir türküdür.'),
+  egCity('aydin', 'Aydın', 'meydan', ['yeni-cafer'], 'Aydın İçinde Kapalı Çarşı, Yeni Cafer Türküsü olarak da bilinir; Söke\'den derlendi.'),
+  egCity('denizli', 'Denizli', 'dugun', ['ak-entari'], 'Ak Entari Geyme Dedim, Denizli\'nin Acıpayam ilçesinden derlenmiş bir zeybektir.'),
+  egCity('usak', 'Uşak', 'kahvehane', ['ay-bulutta'], 'Ay Bulutta Bulutta, Nurten İnnap tarafından derlenen bir Uşak türküsüdür.'),
+  egCity('afyonkarahisar', 'Afyonkarahisar', 'festival', ['afyonun-ortasinda'], 'Afyon\'un Ortasında Kalesi, Muzaffer Sarısözen\'in Abdullah Uluçelik\'ten derlediği bir türküdür.'),
+  egCity('kutahya', 'Kütahya', 'dugun', ['ahmet-bey'], 'Ahmet Bey\'in Bir Küheylan Atı Var, Muzaffer Sarısözen tarafından Kütahya\'da derlendi.'),
+  egCity('manisa', 'Manisa', 'kahvehane', ['nalbandim'], 'Aman Aman Nalbandım, Muzaffer Sarısözen\'in Haydar Bayçin\'den derlediği bir zeybektir.'),
+  egCity('izmir', 'İzmir', 'meydan', ['abacilar'], 'Abacılar İnişi, İzmir\'in Bergama ilçesinden derlenmiş bir zeybektir.'),
+];
+
 // ---------------- Tüm Türkiye Turnesi ----------------
 // Eklenen bütün şehirler tek rotada: batıdan doğuya, sonra güneydoğu, final İstanbul'da.
 // Yeni bölge eklendikçe şehirleri buraya kendiliğinden girer (ROUTE sırasına göre).
 const ROUTE = [
-  'mugla', 'eskisehir', 'konya', 'karaman', 'aksaray', 'nigde', 'nevsehir', 'kayseri',
+  'mugla', 'aydin', 'izmir', 'manisa', 'kutahya', 'usak', 'denizli', 'afyonkarahisar',
+  'eskisehir', 'konya', 'karaman', 'aksaray', 'nigde', 'nevsehir', 'kayseri',
   'kirsehir', 'kirikkale', 'ankara', 'bolu', 'zonguldak', 'bartin', 'karabuk', 'cankiri', 'kastamonu',
   'sinop', 'corum', 'amasya', 'samsun', 'tokat', 'yozgat', 'sivas',
   'ordu', 'giresun', 'trabzon', 'rize', 'artvin', 'gumushane', 'bayburt',
@@ -250,7 +266,7 @@ const ROUTE = [
   'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
   'kahramanmaras', 'istanbul',
 ];
-const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST];
+const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST, ...EG_LIST];
 
 function levelAt(i, n) {
   const k = n > 1 ? i / (n - 1) : 0;
@@ -270,6 +286,15 @@ function buildTurkiye() {
 export const CITIES = buildTurkiye();
 
 export const IC_CITIES = IC_LIST.map((c, i) => ({ ...c, level: levelAt(i, IC_LIST.length) }));
+export const EG_CITIES = EG_LIST.map((c, i) => ({ ...c, level: levelAt(i, EG_LIST.length) }));
+export const EG_FINAL = {
+  id: 'final',
+  cityId: 'eg-izmir',
+  venue: 'konser',
+  title: 'Ege Finali: İzmir Konseri',
+  songs: ['cokertme', 'abacilar', 'yeni-cafer', 'ahmet-bey', 'ak-entari'],
+  level: { mult: 1.0, chords: true, wide: false, label: 'Final' },
+};
 export const KD_CITIES = KD_LIST.map((c, i) => ({ ...c, level: levelAt(i, KD_LIST.length) }));
 export const KD_FINAL = {
   id: 'final',
@@ -293,6 +318,7 @@ export const IC_FINAL = {
 export const TOURS = [
   { id: 'turkiye', title: 'Tüm Türkiye Turnesi', short: 'Tüm Türkiye', cities: CITIES, final: FINAL, fullMap: true, unlock: 'count' },
   { id: 'ic', title: 'İç Anadolu Turnesi', short: 'İç Anadolu', cities: IC_CITIES, final: IC_FINAL },
+  { id: 'ege', title: 'Ege Turnesi', short: 'Ege', cities: EG_CITIES, final: EG_FINAL },
   { id: 'karadeniz', title: 'Karadeniz Turnesi', short: 'Karadeniz', cities: KD_CITIES, final: KD_FINAL },
   { id: 'dogu', title: 'Doğu Anadolu Turnesi', short: 'Doğu Anadolu', cities: DOGU_CITIES, final: DOGU_FINAL },
   { id: 'guneydogu', title: 'Güneydoğu Anadolu Turnesi', short: 'Güneydoğu', cities: GUNEYDOGU_CITIES, final: GUNEYDOGU_FINAL },

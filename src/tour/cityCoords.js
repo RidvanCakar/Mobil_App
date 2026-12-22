@@ -57,4 +57,11 @@ export const CITY_COORDS = {
   tokat: [40.313, 36.554],
   trabzon: [41.003, 39.717],
   zonguldak: [41.456, 31.799],
+  afyonkarahisar: [38.757, 30.538],
+  aydin: [37.848, 27.845],
+  denizli: [37.776, 29.086],
+  izmir: [38.423, 27.143],
+  kutahya: [39.42, 29.983],
+  manisa: [38.614, 27.426],
+  usak: [38.682, 29.408],
 };
