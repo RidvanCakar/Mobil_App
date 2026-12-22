@@ -175,7 +175,7 @@ test('İç Anadolu turnesi 13 il, finali Ankara', () => {
 
 test('Karadeniz turnesi 17 il, finali Trabzon', () => {
   const kd = TOURS.find((t) => t.id === 'karadeniz');
-  assert.equal(kd.cities.length, 17);
+  assert.equal(kd.cities.length, 18);
   assert.equal(kd.final.cityId, 'kd-trabzon');
 });
 
@@ -193,6 +193,6 @@ test('Akdeniz turnesi 8 il, finali Antalya', () => {
 
 test('Marmara turnesi 10 il, finali İstanbul', () => {
   const mr = TOURS.find((t) => t.id === 'marmara');
-  assert.equal(mr.cities.length, 10);
+  assert.equal(mr.cities.length, 11);
   assert.equal(mr.final.cityId, 'mr-istanbul');
 });

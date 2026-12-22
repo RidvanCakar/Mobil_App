@@ -9,6 +9,8 @@ export const CITY_COORDS = {
   van: [38.501, 43.373],
   kahramanmaras: [37.585, 36.937],
   istanbul: [41.008, 28.978],
+  duzce: [40.84, 31.16],
+  yalova: [40.655, 29.277],
   // Doğu Anadolu
   agri: [39.719, 43.051],
   ardahan: [41.11, 42.702],

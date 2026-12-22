@@ -136,6 +136,8 @@ export const DOGU_CITIES = [
     'Bitlis\'te Beş Minare, TRT repertuvarında Nazmi Zülfikar\'dan derlenmiş olarak kayıtlıdır.'),
   dogu('mus', 'Muş', 'festival', ['havada-bulut-yok'], 1.05, 'Zor',
     'Havada Bulut Yok, Yemen türküsü olarak da bilinir; Muşlu Düriye Keskin\'den derlendi.'),
+  dogu('bingol', 'Bingöl', 'dugun', ['delile'], 1.05, 'Zor',
+    'Bingöl Dört Dağ İçinde (Delile), TRT repertuvarına Bingöl yöre ekibinden derlendi.'),
 ];
 
 export const DOGU_FINAL = {
@@ -153,7 +155,7 @@ const gd = (id, name, venue, songs, mult, label, fact) => ({
   id: `gd-${id}`,
   region: 'Güneydoğu Anadolu',
 });
-// Batman ve Şırnak için TRT repertuvarında anonim nota bulunamadı; bulununca eklenecek.
+// Batman ve Şırnak yeni il oldukları için TRT kaydında bağlı oldukları eski ilin türküsüyle çalınır.
 export const GUNEYDOGU_CITIES = [
   gd('kilis', 'Kilis', 'dugun', ['zeytin-yapragi'], 0.8, 'Isınma',
     'Zeytin Yaprağı Yeşil, TRT repertuvarına Nevin Akol tarafından kazandırılan bir Kilis türküsüdür.'),
@@ -165,8 +167,12 @@ export const GUNEYDOGU_CITIES = [
     'Urfalıyam Ezelden, Muzaffer Sarısözen tarafından Urfa yöre ekibinden derlendi.'),
   gd('mardin', 'Mardin', 'festival', ['mardin-kapi'], 1.0, 'Orta',
     'Mardin Kapı Şen Olur, TRT repertuvarına eski bir plak kaydından notaya alındı.'),
+  gd('sirnak', 'Şırnak', 'meydan', ['sevko'], 1.0, 'Orta',
+    'Şırnak 1990\'a kadar Mardin\'e bağlıydı. Şu Gelen Kimin Gülü (Sevko), TRT\'de Mardin yöresi olarak kayıtlıdır; Ömer Önderoğlu derledi.'),
   gd('siirt', 'Siirt', 'dugun', ['sira-sira-siniler'], 1.0, 'Zor',
     'Sıra Sıra Siniler, Nida Tüfekçi tarafından Siirt yöre ekibinden derlendi.'),
+  gd('batman', 'Batman', 'kahvehane', ['ela-kaslarin'], 1.0, 'Zor',
+    'Batman 1990\'a kadar Siirt\'e bağlıydı. Ela Kaşların, TRT\'de Siirt yöresi olarak kayıtlıdır; Muzaffer Sarısözen derledi.'),
   gd('diyarbakir', 'Diyarbakır', 'meydan', ['kirklar-dagi'], 1.05, 'Zor',
     'Kırklar Dağının Düzü (Suzan Suzi), Bedri Ayseli tarafından Diyarbakır\'da derlendi.'),
 ];
@@ -219,6 +225,7 @@ const IC_LIST = [
 const kdCity = (id, name, venue, songs, fact) => ({ id: `kd-${id}`, map: id, name, region: 'Karadeniz', venue, songs, fact });
 const KD_LIST = [
   kdCity('bolu', 'Bolu', 'kahvehane', ['ada-yolu'], 'Ada Yolu Kestane, Muzaffer Sarısözen\'in Emin Barın\'dan derlediği bir Bolu türküsüdür.'),
+  kdCity('duzce', 'Düzce', 'dugun', ['hava-yagmurluk'], 'Düzce 1999\'a kadar Bolu\'ya bağlıydı. Bugün Hava Yağmurluk, TRT\'de Bolu yöresi olarak kayıtlıdır; Durmuş Yazıcıoğlu derledi.'),
   kdCity('zonguldak', 'Zonguldak', 'dugun', ['kiraz-aldim'], 'Kiraz Aldım Dikmeden, Zonguldak\'ın Devrek ilçesinden derlendi.'),
   kdCity('bartin', 'Bartın', 'kahvehane', ['gide-gide'], 'Gide Gide Kunduram, Muzaffer Sarısözen tarafından Bartın\'da derlendi.'),
   kdCity('karabuk', 'Karabük', 'meydan', ['guvercin-ucuverdi'], 'Güvercin Uçuverdi, 1948\'de Safranbolu\'da Ankara Devlet Konservatuvarı tarafından derlendi.'),
@@ -281,6 +288,7 @@ const MR_LIST = [
   mrCity('edirne', 'Edirne', 'festival', ['edirnenin-ardi'], 'Edirne\'nin Ardı Bayler, Muzaffer Sarısözen\'in İhsan Köycü\'den derlediği bir türküdür.'),
   mrCity('kirklareli', 'Kırklareli', 'dugun', ['kara-tren'], 'Ah Tren Kara Tren, Kırklareli\'nin Lüleburgaz ilçesinden derlendi.'),
   mrCity('tekirdag', 'Tekirdağ', 'meydan', ['attim-salimi'], 'Attım Şalımı Boynuma, Tekirdağ\'ın Hayrabolu ilçesinden derlendi.'),
+  mrCity('yalova', 'Yalova', 'kahvehane', ['sandalim'], 'Yalova 1995\'e kadar İstanbul\'a bağlıydı. Sandalım Geliyor Varda, TRT\'de İstanbul yöresi olarak kayıtlı anonim bir türküdür.'),
   mrCity('istanbul', 'İstanbul', 'konser', ['uskudar', 'turk-marsi', 'canon'], 'Üsküdar\'a Gider İken, İstanbul\'a ait en tanınmış anonim türkülerden biridir.'),
 ];
 
@@ -290,14 +298,14 @@ const MR_LIST = [
 const ROUTE = [
   'mugla', 'aydin', 'izmir', 'manisa', 'kutahya', 'usak', 'denizli', 'afyonkarahisar',
   'eskisehir', 'konya', 'karaman', 'aksaray', 'nigde', 'nevsehir', 'kayseri',
-  'kirsehir', 'kirikkale', 'ankara', 'bolu', 'zonguldak', 'bartin', 'karabuk', 'cankiri', 'kastamonu',
+  'kirsehir', 'kirikkale', 'ankara', 'bolu', 'duzce', 'zonguldak', 'bartin', 'karabuk', 'cankiri', 'kastamonu',
   'sinop', 'corum', 'amasya', 'samsun', 'tokat', 'yozgat', 'sivas',
   'ordu', 'giresun', 'trabzon', 'rize', 'artvin', 'gumushane', 'bayburt',
   'malatya', 'elazig', 'tunceli', 'erzincan', 'erzurum', 'kars', 'ardahan', 'igdir', 'agri',
   'van', 'hakkari', 'bitlis', 'mus', 'bingol',
   'siirt', 'sirnak', 'batman', 'mardin', 'diyarbakir', 'adiyaman', 'sanliurfa', 'gaziantep', 'kilis',
   'hatay', 'osmaniye', 'kahramanmaras', 'adana', 'mersin', 'antalya', 'burdur', 'isparta',
-  'bilecik', 'sakarya', 'kocaeli', 'bursa', 'balikesir', 'canakkale', 'edirne', 'kirklareli', 'tekirdag',
+  'bilecik', 'sakarya', 'kocaeli', 'yalova', 'bursa', 'balikesir', 'canakkale', 'edirne', 'kirklareli', 'tekirdag',
   'istanbul',
 ];
 const REGIONAL = () => [...DOGU_CITIES, ...GUNEYDOGU_CITIES, ...IC_LIST, ...KD_LIST, ...EG_LIST, ...AK_LIST, ...MR_LIST];
