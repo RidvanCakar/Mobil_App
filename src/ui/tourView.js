@@ -135,7 +135,6 @@ function renderTourTabs() {
         return `<button class="tour-tab ${t.id === tour.id ? 'active' : ''}" data-tour="${t.id}" role="tab" aria-selected="${t.id === tour.id}">
           <span>${esc(t.short)}</span><small>${tt.citiesCleared}/${tt.cities} durak</small></button>`;
       }).join('')}
-      <div class="tour-tab soon" aria-disabled="true"><span>Diğer bölgeler</span><small>Yakında</small></div>
     </div>`;
 }
 

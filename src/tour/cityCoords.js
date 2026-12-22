@@ -71,4 +71,13 @@ export const CITY_COORDS = {
   isparta: [37.764, 30.556],
   mersin: [36.812, 34.641],
   osmaniye: [37.074, 36.246],
+  balikesir: [39.648, 27.882],
+  bilecik: [40.142, 29.979],
+  bursa: [40.183, 29.067],
+  canakkale: [40.155, 26.414],
+  edirne: [41.677, 26.556],
+  kirklareli: [41.735, 27.225],
+  kocaeli: [40.765, 29.94],
+  sakarya: [40.774, 30.394],
+  tekirdag: [40.978, 27.511],
 };
