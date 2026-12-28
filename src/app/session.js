@@ -2,6 +2,7 @@
 // Menü ve turne ekranları buradan oyun başlatır; sonuç geri çağrıyla döner.
 import Phaser from 'phaser';
 import { GameScene } from '../game/GameScene.js';
+import { RecordScene } from '../record/RecordScene.js';
 import { unlockAudio, stopAll } from '../audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,7 @@ function createGame() {
     scene: [],
   });
   game.scene.add('GameScene', GameScene, false);
+  game.scene.add('RecordScene', RecordScene, false);
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('test')) window.__game = game;
 }
 
@@ -38,12 +40,12 @@ function refreshScale() {
 
 function run() {
   const { params, onResult } = active;
-  game.scene.start('GameScene', { ...params, onEnd: (r) => onResult(r), onExit: () => exitSession() });
+  game.scene.start(params.scene ?? 'GameScene', { ...params, onEnd: (r) => onResult(r), onExit: () => exitSession() });
 }
 
 /**
  * Bir şarkı başlatır.
- * @param params { song, diff, concert?, labels? }
+ * @param params { song, diff, concert?, labels? } ya da Rekor için { scene: 'RecordScene', mode, best }
  * @param handlers { onResult(result), onExit() }
  */
 export function startSession(params, { onResult, onExit }) {
@@ -56,8 +58,10 @@ export function startSession(params, { onResult, onExit }) {
   run();
 }
 
-export function retrySession() {
+/** Aynı oyunu yeniden başlatır; `patch` değişen parametreleri verir (ör. yeni rekor) */
+export function retrySession(patch) {
   if (!active) return;
+  active.params = { ...active.params, ...patch };
   unlockAudio();
   stopAll();
   run();
@@ -65,7 +69,7 @@ export function retrySession() {
 
 export function exitSession() {
   stopAll();
-  if (game) game.scene.stop('GameScene');
+  if (game) ['GameScene', 'RecordScene'].forEach((k) => game.scene.stop(k));
   $('gameWrap').classList.add('hidden');
   $('menu').classList.remove('hidden');
   const cb = active?.onExit;

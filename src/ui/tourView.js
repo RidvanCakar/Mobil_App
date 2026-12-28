@@ -19,9 +19,11 @@ import { concertParams, songById } from '../tour/concerts.js';
 import { startSession } from '../app/session.js';
 import { showResult } from './results.js';
 import { attachMapZoom } from './mapZoom.js';
+import { toast } from './toast.js';
+import { $, esc } from './dom.js';
+import { T, upper, credit } from '../i18n.js';
+import { setting } from '../settings.js';
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const starRow = (n, max = 3) =>
   `<span class="mini-stars">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
@@ -106,10 +108,10 @@ function renderMap() {
   const done = CITIES.slice(0, shownUnlocked).map((c) => `${xy(c)[0]},${xy(c)[1]}`).join(' ');
   const busAt = xy(CITIES[Math.max(0, shownUnlocked - 1)]);
   return `
-    <svg class="tour-map" style="--k:${k}" viewBox="${viewBox()}" preserveAspectRatio="xMidYMid meet" aria-label="Türkiye turne haritası">
+    <svg class="tour-map" style="--k:${k}" viewBox="${viewBox()}" preserveAspectRatio="xMidYMid meet" aria-label="${T('Türkiye turne haritası')}">
       <defs>
         <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#232a3a"/><stop offset="1" stop-color="#171c28"/>
+          <stop offset="0" class="land-a"/><stop offset="1" class="land-b"/>
         </linearGradient>
       </defs>
       <path class="land" d="${TURKEY_PATH}" fill="url(#landGrad)"/>
@@ -133,7 +135,7 @@ function renderTourTabs() {
       ${TOURS.map((t) => {
         const tt = totals(loadTourProgress(t.id), t);
         return `<button class="tour-tab ${t.id === tour.id ? 'active' : ''}" data-tour="${t.id}" role="tab" aria-selected="${t.id === tour.id}">
-          <span>${esc(t.short)}</span><small>${tt.citiesCleared}/${tt.cities} durak</small></button>`;
+          <span>${esc(T(t.short))}</span><small>${tt.citiesCleared}/${tt.cities} ${T('durak')}</small></button>`;
       }).join('')}
     </div>`;
 }
@@ -155,10 +157,10 @@ function renderStats() {
   const finalDone = (songResult(progress, FINAL.id, FINAL.id)?.stars ?? 0) > 0;
   return `
     <div class="tour-stats">
-      <div class="chip"><b>${t.citiesCleared}/${t.cities}</b><span>Durak</span></div>
-      <div class="chip"><b>★ ${t.stars}/${t.maxStars}</b><span>Yıldız</span></div>
-      <button class="chip chip-btn" id="openPostcards"><b>✉ ${t.postcards}/${t.cities}</b><span>Kartpostal</span></button>
-      <div class="chip ${finalDone ? 'gold-chip' : ''}"><b>${finalDone ? '🏆' : finalUnlocked(progress, tour) ? '🎟️' : '🔒'}</b><span>Final</span></div>
+      <div class="chip"><b>${t.citiesCleared}/${t.cities}</b><span>${T('Durak')}</span></div>
+      <div class="chip"><b>★ ${t.stars}/${t.maxStars}</b><span>${T('Yıldız')}</span></div>
+      <button class="chip chip-btn" id="openPostcards"><b>✉ ${t.postcards}/${t.cities}</b><span>${T('Kartpostal')}</span></button>
+      <div class="chip ${finalDone ? 'gold-chip' : ''}"><b>${finalDone ? '🏆' : finalUnlocked(progress, tour) ? '🎟️' : '🔒'}</b><span>${T('Final')}</span></div>
     </div>`;
 }
 
@@ -171,9 +173,9 @@ function renderCityCard(c, i) {
       <div class="city-card locked" data-city="${c.id}">
         <div class="city-head">
           <div class="city-num">🔒</div>
-          <div class="city-info"><h3>${esc(c.name)}</h3><p>${esc(c.region)} · ${esc(venue.name)}</p></div>
+          <div class="city-info"><h3>${esc(c.name)}</h3><p>${esc(T(c.region))} · ${esc(T(venue.name))}</p></div>
         </div>
-        <p class="city-lock">${esc(prev.name)} durağında bir konseri tamamla, otobüs buraya gelsin.</p>
+        <p class="city-lock">${esc(T('{city} durağında bir konseri tamamla, otobüs buraya gelsin.', { city: prev.name }))}</p>
       </div>`;
   }
   const songs = c.songs
@@ -184,7 +186,7 @@ function renderCityCard(c, i) {
         <button class="tour-song" data-city="${c.id}" data-song="${sid}">
           <div class="ts-info">
             <span class="ts-title">${esc(s.title)}</span>
-            <span class="ts-meta">${esc(s.composer)}${r ? ` · Salonun %${r.attendancePct}'i kaldı` : ''}</span>
+            <span class="ts-meta">${esc(credit(s.composer))}${r ? ` · ${T("Salonun %{p}'i kaldı", { p: r.attendancePct })}` : ''}</span>
           </div>
           ${starRow(r?.stars ?? 0)}
           <span class="play sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
@@ -197,7 +199,7 @@ function renderCityCard(c, i) {
         <div class="city-num">${i + 1}</div>
         <div class="city-info">
           <h3>${esc(c.name)} ${state === 'complete' ? '<span class="stamp">✉</span>' : ''}</h3>
-          <p>${VENUE_ICON[c.venue]} ${esc(venue.name)} · ${venue.crowd} kişi · <span class="lvl">${esc(c.level.label)}</span></p>
+          <p>${VENUE_ICON[c.venue]} ${esc(T(venue.name))} · ${venue.crowd} ${T('kişi')} · <span class="lvl">${esc(T(c.level.label))}</span></p>
         </div>
       </div>
       <div class="tour-songs">${songs}</div>
@@ -211,16 +213,16 @@ function renderFinal() {
   if (!open) {
     return `
       <div class="final-card locked">
-        <div class="final-title">🏆 ${esc(FINAL.title)}</div>
-        <p>${CITIES.length} durağın hepsinde en az bir konser tamamla, final konseri açılsın.</p>
+        <div class="final-title">🏆 ${esc(T(FINAL.title))}</div>
+        <p>${T('{n} durağın hepsinde en az bir konser tamamla, final konseri açılsın.', { n: CITIES.length })}</p>
       </div>`;
   }
   return `
     <div class="final-card open">
-      <div class="final-title">🏆 ${esc(FINAL.title)}</div>
-      <p>Turnede çaldığın ${FINAL.songs.length} türkü art arda, tek konserde. ${venue.crowd} kişilik salon dolu.</p>
+      <div class="final-title">🏆 ${esc(T(FINAL.title))}</div>
+      <p>${T('Turnede çaldığın {n} türkü art arda, tek konserde. {p} kişilik salon dolu.', { n: FINAL.songs.length, p: venue.crowd })}</p>
       <button class="btn gold-btn final-btn" data-city="${FINAL.id}" data-song="${FINAL.id}">
-        ${r ? `Tekrar Çık ${starRow(r.stars)}` : 'Sahneye Çık'}
+        ${r ? `${T('Tekrar Çık')} ${starRow(r.stars)}` : T('Sahneye Çık')}
       </button>
     </div>`;
 }
@@ -231,13 +233,13 @@ function render() {
     ${renderTourTabs()}
     ${renderStats()}
     <div class="map-wrap">${renderMap()}
-      <div class="map-zoom" role="group" aria-label="Harita yakınlaştırma">
-        <button type="button" data-zoom="in" aria-label="Yakınlaştır">+</button>
-        <button type="button" data-zoom="out" aria-label="Uzaklaştır">−</button>
-        <button type="button" data-zoom="reset" aria-label="Tüm haritayı göster">⤢</button>
+      <div class="map-zoom" role="group" aria-label="${T('Harita yakınlaştırma')}">
+        <button type="button" data-zoom="in" aria-label="${T('Yakınlaştır')}">+</button>
+        <button type="button" data-zoom="out" aria-label="${T('Uzaklaştır')}">−</button>
+        <button type="button" data-zoom="reset" aria-label="${T('Tüm haritayı göster')}">⤢</button>
       </div>
     </div>
-    <div class="section-head"><h2>${esc(tour.title.toLocaleUpperCase('tr'))}</h2><span class="muted">Seyirciyi coşturamazsan salon boşalır</span></div>
+    <div class="section-head"><h2>${esc(upper(T(tour.title)))}</h2><span class="muted">${T('Seyirciyi coşturamazsan salon boşalır')}</span></div>
     <div class="city-list">
       ${CITIES.map(renderCityCard).join('')}
       ${renderFinal()}
@@ -377,7 +379,7 @@ function maybeAnimateBus() {
       saveProgress(progress);
       selected = to.id;
       render();
-      toast(`Yeni durak: ${to.name}!`);
+      toast(T('Yeni durak: {city}!', { city: to.name }));
     }
   };
   setTimeout(() => {
@@ -390,18 +392,6 @@ function maybeAnimateBus() {
   }, 350);
 }
 
-function toast(text) {
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = text;
-  document.body.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('show'));
-  setTimeout(() => {
-    el.classList.remove('show');
-    setTimeout(() => el.remove(), 400);
-  }, 2200);
-}
-
 // ---------- Kartpostallar ----------
 function postcardHtml(c) {
   const venue = VENUES[c.venue];
@@ -410,13 +400,13 @@ function postcardHtml(c) {
   return `
     <div class="postcard" style="--pc:${accent}">
       <div class="pc-left">
-        <div class="pc-greet">Selamlar,</div>
+        <div class="pc-greet">${T('Selamlar')}${setting('name') ? ` ${esc(setting('name'))}` : ''},</div>
         <div class="pc-city">${esc(c.name)}</div>
-        <div class="pc-region">${esc(c.region)} · ${esc(venue.name)}</div>
-        <p class="pc-fact">${esc(c.fact)}</p>
+        <div class="pc-region">${esc(T(c.region))} · ${esc(T(venue.name))}</div>
+        <p class="pc-fact">${esc(T(c.fact))}</p>
       </div>
       <div class="pc-right">
-        <div class="pc-stamp"><span>${VENUE_ICON[c.venue]}</span><small>${esc(c.name.toUpperCase())}</small></div>
+        <div class="pc-stamp"><span>${VENUE_ICON[c.venue]}</span><small>${esc(c.name.toLocaleUpperCase('tr'))}</small></div>
         <div class="pc-stars">${starRow(stars, c.songs.length * 3)}</div>
       </div>
     </div>`;
@@ -426,10 +416,10 @@ function openPostcards(highlight) {
   const list = CITIES.map((c) =>
     cityComplete(progress, c)
       ? postcardHtml(c)
-      : `<div class="postcard empty"><span>✉</span><b>${esc(c.name)}</b><small>Duraktaki tüm eserleri tamamla</small></div>`
+      : `<div class="postcard empty"><span>✉</span><b>${esc(c.name)}</b><small>${T('Duraktaki tüm eserleri tamamla')}</small></div>`
   ).join('');
   $('pcBody').innerHTML = highlight ? postcardHtml(highlight) : list;
-  $('pcTitle').textContent = highlight ? 'Yeni kartpostal!' : 'Kartpostallar';
+  $('pcTitle').textContent = T(highlight ? 'Yeni kartpostal!' : 'Kartpostallar');
   $('postcards').classList.remove('hidden');
 }
 $('pcClose').addEventListener('click', () => {
@@ -447,11 +437,11 @@ function play(cityId, songId) {
 }
 
 function concertTitle(c) {
-  if (!c) return 'Konser bitti';
-  if (c.stars === 0) return 'Seyirci salonu terk etti';
-  if (c.standingOvation) return 'Ayakta alkış! 👏';
-  if (c.stars === 3) return 'Harika konser!';
-  return 'Konser tamamlandı';
+  if (!c) return T('Konser bitti');
+  if (c.stars === 0) return T('Seyirci salonu terk etti');
+  if (c.standingOvation) return T('Ayakta alkış! 👏');
+  if (c.stars === 3) return T('Harika konser!');
+  return T('Konser tamamlandı');
 }
 
 function onConcertEnd(params, r) {
@@ -465,32 +455,32 @@ function onConcertEnd(params, r) {
     progress = out.progress;
     changes = out.changes;
     saveProgress(progress);
-    if (changes.newCity) notes.push(`🚌 Yeni durak açıldı: <b>${esc(changes.newCity.name)}</b>`);
-    if (changes.postcard) notes.push(`✉ <b>${esc(changes.postcard.name)}</b> kartpostalını kazandın`);
-    if (changes.finalUnlocked) notes.push(`🏆 <b>${esc(FINAL.title)}</b> açıldı!`);
-    if (cityId === FINAL.id && !prev) notes.push(`🎉 ${esc(tour.title)} tamamlandı!`);
+    if (changes.newCity) notes.push(`🚌 ${T('Yeni durak açıldı: <b>{city}</b>', { city: esc(changes.newCity.name) })}`);
+    if (changes.postcard) notes.push(`✉ ${T('<b>{city}</b> kartpostalını kazandın', { city: esc(changes.postcard.name) })}`);
+    if (changes.finalUnlocked) notes.push(`🏆 ${T('<b>{name}</b> açıldı!', { name: esc(T(FINAL.title)) })}`);
+    if (cityId === FINAL.id && !prev) notes.push(`🎉 ${T('{name} tamamlandı!', { name: esc(T(tour.title)) })}`);
   } else {
-    notes.push(c.present === 0 ? 'Son seyirci de çıktı. Kombo yaparak coşkuyu yüksek tut.' : 'Coşku sıfırlandı. Hatalar seyirciyi soğutur, kombolar ısıtır.');
+    notes.push(T(c.present === 0 ? 'Son seyirci de çıktı. Kombo yaparak coşkuyu yüksek tut.' : 'Coşku sıfırlandı. Hatalar seyirciyi soğutur, kombolar ısıtır.'));
   }
   if (c.stars > 0 && c.stars < 3) {
-    notes.push(c.attendance < 0.95 ? '3 yıldız için seyircinin en az %95\'i sonuna kadar kalmalı.' : '3 yıldız için en fazla 2 hata yapabilirsin.');
+    notes.push(T(c.attendance < 0.95 ? "3 yıldız için seyircinin en az %95'i sonuna kadar kalmalı." : '3 yıldız için en fazla 2 hata yapabilirsin.'));
   }
 
   const venue = params.concert.venue;
   showResult(
     {
       title: concertTitle(c),
-      subtitle: `${params.song.title} · ${venue.name}`,
+      subtitle: `${T(params.song.title)} · ${T(venue.name)}`,
       stars: c.stars,
       isNew: Boolean(changes?.improvedStars && prev),
       stats: [
-        ['Skor', r.score],
-        ['Kalan seyirci', `${c.present}/${c.crowdSize}`],
-        ['En uzun kombo', r.maxCombo],
-        [r.won ? 'Sonuna kadar kalan' : 'İlerleme', r.won ? `%${c.attendancePct}` : `%${r.progress}`],
+        [T('Skor'), r.score],
+        [T('Kalan seyirci'), `${c.present}/${c.crowdSize}`],
+        [T('En uzun kombo'), r.maxCombo],
+        [T(r.won ? 'Sonuna kadar kalan' : 'İlerleme'), r.won ? `%${c.attendancePct}` : `%${r.progress}`],
       ],
       notes,
-      backLabel: 'Turneye Dön',
+      backLabel: T('Turneye Dön'),
     },
     () => {
       if (changes?.postcard) openPostcards(changes.postcard);

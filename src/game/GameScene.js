@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { playChunk, playMidi } from '../audio.js';
 import { ConcertState } from './concert.js';
 import { Crowd } from './Crowd.js';
+import { gamePalette } from '../theme.js';
+import { setting } from '../settings.js';
+import { buzz } from '../haptics.js';
+import { T, upper, lang } from '../i18n.js';
 
 const W = 720;
 let H = 1280; // gerçek yükseklik ekran oranına göre create() içinde ayarlanır
@@ -9,11 +13,11 @@ const LANES = 4;
 const LANE_W = W / LANES;
 const SLOT = 240; // bir "karo birimi"nin yüksekliği
 const CROWD_H = 340; // konser modunda üstteki seyirci şeridinin yüksekliği
-const GOLD = 0xe8c26a;
 const RED = 0xd9534f;
 const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const fmtMult = (m) => (Number.isInteger(m) ? m.toFixed(1) : String(m)).replace('.', ',');
+const fmtMult = (m) => m.toLocaleString(lang(), { minimumFractionDigits: 1 });
+let P = gamePalette(); // temanın renkleri, her oyun başında yenilenir
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -29,6 +33,7 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     H = this.scale.height;
+    P = gamePalette();
     this.input.addPointer(3); // çift karolar için çoklu dokunma
 
     this.state = 'ready'; // ready | playing | over
@@ -49,13 +54,13 @@ export class GameScene extends Phaser.Scene {
 
     // Arka plan ve şerit çizgileri
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0x10121a, 0x10121a, 0x07080c, 0x07080c, 1);
+    bg.fillGradientStyle(P.bg1, P.bg1, P.bg2, P.bg2, 1);
     bg.fillRect(0, 0, W, H);
-    bg.lineStyle(2, 0x222633, 1);
+    bg.lineStyle(2, P.line, 1);
     for (let i = 1; i < LANES; i++) bg.lineBetween(i * LANE_W, 0, i * LANE_W, H);
 
     this.laneFlash = Array.from({ length: LANES }, (_, i) =>
-      this.add.rectangle(i * LANE_W + LANE_W / 2, H / 2, LANE_W, H, GOLD, 0).setDepth(1)
+      this.add.rectangle(i * LANE_W + LANE_W / 2, H / 2, LANE_W, H, P.accent, 0).setDepth(1)
     );
 
     if (this.cfg.concert) {
@@ -79,7 +84,7 @@ export class GameScene extends Phaser.Scene {
     if (firstGroup) {
       this.startLabels = firstGroup.tiles.map((t) =>
         this.add
-          .text(t.x, t.y, 'BAŞLA', { fontFamily: SANS, fontSize: '30px', fontStyle: 'bold', color: '#e8c26a' })
+          .text(t.x, t.y, T('BAŞLA'), { fontFamily: SANS, fontSize: '30px', fontStyle: 'bold', color: P.accentCss })
           .setOrigin(0.5)
           .setDepth(3)
       );
@@ -119,46 +124,49 @@ export class GameScene extends Phaser.Scene {
     this.speed = SLOT / (this.track.tileBeat * this.secPerBeat);
   }
 
+  shake(ms, amount) {
+    if (!setting('calm')) this.cameras.main.shake(ms, amount);
+  }
+
   // ---------- HUD ----------
   createHud() {
-    this.add.rectangle(W / 2, 100, W, 200, 0x07080c, 0.72).setDepth(4);
+    this.add.rectangle(W / 2, 100, W, 200, P.hud, 0.8).setDepth(4);
 
-    const back = this.add.circle(62, 70, 34, 0x151821).setStrokeStyle(2, 0x2c3140).setDepth(6);
-    this.add.text(62, 70, '✕', { fontFamily: SANS, fontSize: '30px', color: '#c9cbd6' }).setOrigin(0.5).setDepth(7);
+    const back = this.add.circle(62, 70, 34, P.btn).setStrokeStyle(2, P.btnLine).setDepth(6);
+    this.add.text(62, 70, '✕', { fontFamily: SANS, fontSize: '30px', color: P.softCss }).setOrigin(0.5).setDepth(7);
     back.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.cfg.onExit());
 
     this.add
-      .text(W / 2, 40, this.cfg.song.title, { fontFamily: SERIF, fontSize: '26px', color: '#9a9fb2' })
+      .text(W / 2, 40, this.cfg.song.title, { fontFamily: SERIF, fontSize: '26px', color: P.softCss })
       .setOrigin(0.5)
       .setDepth(6);
 
     this.add
-      .text(W - 30, 70, `${this.diff.name} · ${fmtMult(this.diff.mult)}x`, {
+      .text(W - 30, 70, `${T(this.diff.name)} · ${fmtMult(this.diff.mult)}x`, {
         fontFamily: SANS,
         fontSize: '22px',
-        color: '#e8c26a',
+        color: P.accentCss,
       })
       .setOrigin(1, 0.5)
       .setDepth(6);
 
     this.livesText = this.add
-      .text(W - 30, 112, '', { fontFamily: SANS, fontSize: '30px', color: '#e8c26a' })
+      .text(W - 30, 112, '', { fontFamily: SANS, fontSize: '30px', color: P.accentCss })
       .setOrigin(1, 0.5)
       .setDepth(6);
 
     this.scoreText = this.add
-      .text(W / 2, 108, '0', { fontFamily: SERIF, fontSize: '78px', fontStyle: 'bold', color: '#e8c26a' })
+      .text(W / 2, 108, '0', { fontFamily: SERIF, fontSize: '78px', fontStyle: 'bold', color: P.accentCss })
       .setOrigin(0.5)
       .setDepth(6);
 
     this.comboText = this.add
-      .text(W / 2, 172, '', { fontFamily: SANS, fontSize: '24px', color: '#f4f1ea' })
+      .text(W / 2, 172, '', { fontFamily: SANS, fontSize: '24px', color: P.textCss })
       .setOrigin(0.5)
       .setDepth(6);
 
-    this.add.rectangle(W / 2, 4, W, 8, 0x1c1f29).setDepth(6);
-    this.progressBar = this.add.rectangle(0, 4, 0, 8, GOLD).setOrigin(0, 0.5).setDepth(7);
-    if (this.track.total === Infinity) this.progressBar.setVisible(false);
+    this.add.rectangle(W / 2, 4, W, 8, P.line).setDepth(6);
+    this.progressBar = this.add.rectangle(0, 4, 0, 8, P.accent).setOrigin(0, 0.5).setDepth(7);
   }
 
   createConcertHud() {
@@ -168,12 +176,12 @@ export class GameScene extends Phaser.Scene {
     back.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.cfg.onExit());
 
     const stroke = { stroke: '#000000', strokeThickness: 6 };
-    this.add.text(W / 2, 32, this.cfg.song.title, { fontFamily: SERIF, fontSize: '26px', color: '#f3e3b5', ...stroke }).setOrigin(0.5).setDepth(8);
-    this.add.text(W / 2, 62, venue.name.toUpperCase(), { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: '#e8c26a', ...stroke }).setOrigin(0.5).setDepth(8);
+    this.add.text(W / 2, 32, T(this.cfg.song.title), { fontFamily: SERIF, fontSize: '26px', color: '#f3e3b5', ...stroke }).setOrigin(0.5).setDepth(8);
+    this.add.text(W / 2, 62, upper(T(venue.name)), { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: '#e8c26a', ...stroke }).setOrigin(0.5).setDepth(8);
 
     // coşku metresi
     const bx = 110, bw = W - 150, by = 98;
-    this.add.text(bx - 14, by, 'COŞKU', { fontFamily: SANS, fontSize: '16px', fontStyle: 'bold', color: '#ffffff', ...stroke }).setOrigin(1, 0.5).setDepth(8);
+    this.add.text(bx - 14, by, T('COŞKU'), { fontFamily: SANS, fontSize: '16px', fontStyle: 'bold', color: '#ffffff', ...stroke }).setOrigin(1, 0.5).setDepth(8);
     this.add.rectangle(bx, by, bw, 16, 0x000000, 0.55).setOrigin(0, 0.5).setStrokeStyle(2, 0xffffff, 0.35).setDepth(8);
     this.hypeFill = this.add.rectangle(bx + 2, by, 0, 12, 0xe8c26a).setOrigin(0, 0.5).setDepth(8);
     this.hypeMax = bw - 4;
@@ -189,7 +197,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(6);
     this.livesText = null;
     this.add.rectangle(W / 2, 4, W, 8, 0x1c1f29).setDepth(9);
-    this.progressBar = this.add.rectangle(0, 4, 0, 8, GOLD).setOrigin(0, 0.5).setDepth(9);
+    this.progressBar = this.add.rectangle(0, 4, 0, 8, P.accent).setOrigin(0, 0.5).setDepth(9);
   }
 
   hypeColor(h) {
@@ -216,7 +224,8 @@ export class GameScene extends Phaser.Scene {
       this.fail({ lane, y, tile });
       return;
     }
-    this.cameras.main.shake(100, 0.003);
+    this.shake(100, 0.003);
+    buzz('miss');
     playMidi(40, 0.6, 0.3);
     if (tile) {
       this.missGroup(tile.group);
@@ -258,10 +267,8 @@ export class GameScene extends Phaser.Scene {
       const empty = '♡'.repeat(Math.max(0, this.diff.lives - this.lives));
       this.livesText.setText(full + empty);
     }
-    this.comboText.setText(this.combo >= 5 ? `${this.combo} kombo 🔥` : '');
-    if (this.track.total !== Infinity) {
-      this.progressBar.width = W * Math.min(1, this.current / this.track.total);
-    }
+    this.comboText.setText(this.combo >= 5 ? `${this.combo} ${T('kombo')} 🔥` : '');
+    this.progressBar.width = W * Math.min(1, this.current / this.track.total);
   }
 
   // ---------- Karolar ----------
@@ -288,8 +295,8 @@ export class GameScene extends Phaser.Scene {
     const y = this.spawnY - h / 2;
 
     lanes.forEach((lane) => {
-      const tile = this.add.rectangle(lane * LANE_W + LANE_W / 2, y, LANE_W - 10, h - 8, 0x1d2230).setDepth(2);
-      tile.setStrokeStyle(3, GOLD, 0.9);
+      const tile = this.add.rectangle(lane * LANE_W + LANE_W / 2, y, LANE_W - 10, h - 8, P.tile).setDepth(2);
+      tile.setStrokeStyle(3, P.accent, 0.9);
       tile.lane = lane;
       tile.h = h;
       tile.group = group;
@@ -297,14 +304,14 @@ export class GameScene extends Phaser.Scene {
       tile.long = long;
       if (tile.long) {
         // Uzun karo: ortada ince çizgi, altta "basılı tut" noktası
-        tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, GOLD, 0.35).setDepth(2);
-        tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, GOLD, 0.8).setDepth(2);
+        tile.mark = this.add.rectangle(tile.x, y, 6, h - 60, P.accent, 0.35).setDepth(2);
+        tile.dot = this.add.circle(tile.x, y + h / 2 - 40, 14, P.accent, 0.8).setDepth(2);
         if (ev.run) {
           // Hızlı geçit: her nota karonun üstünde kendi yerinde küçük bir nokta
           const offs = [...new Set(ev.notes.map((n) => n[1]))].filter((o) => o > 0);
           tile.lastOnset = (Math.max(...offs) / this.track.tileBeat) * SLOT;
           tile.beads = offs.map((o) =>
-            this.add.circle(tile.x, y + h / 2 - Math.max(40, (o / this.track.tileBeat) * SLOT), 8, GOLD, 0.9).setDepth(2)
+            this.add.circle(tile.x, y + h / 2 - Math.max(40, (o / this.track.tileBeat) * SLOT), 8, P.accent, 0.9).setDepth(2)
           );
         }
       }
@@ -401,7 +408,7 @@ export class GameScene extends Phaser.Scene {
     if (t.long) {
       this.startHold(t, key);
     } else {
-      t.setFillStyle(GOLD, 1);
+      t.setFillStyle(P.accent, 1);
       this.tweens.add({ targets: t, alpha: 0, scaleX: 1.08, duration: 200, onComplete: () => t.destroy() });
     }
 
@@ -413,9 +420,9 @@ export class GameScene extends Phaser.Scene {
   // ---------- Uzun karolar ----------
   startHold(t, key) {
     const bottom = t.y + t.h / 2;
-    t.setFillStyle(0x2a2414, 1);
+    t.setFillStyle(P.hold, 1);
     const fill = this.add
-      .rectangle(t.x, bottom - 4, LANE_W - 16, t.h - 14, GOLD, 0.9)
+      .rectangle(t.x, bottom - 4, LANE_W - 16, t.h - 14, P.accent, 0.9)
       .setOrigin(0.5, 1)
       .setDepth(3);
     fill.scaleY = 0.15;
@@ -429,7 +436,7 @@ export class GameScene extends Phaser.Scene {
       if (hd.tile.group.run) hd.tile.group.sound?.release(); // parmak kalktı: kalan notalar çalmaz
       if (hd.progress >= 0.5) {
         this.score += 1;
-        this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+1', '#c7cad6');
+        this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+1', P.textCss);
       }
       hd.fill.setAlpha(0.45);
       this.updateHud();
@@ -439,10 +446,10 @@ export class GameScene extends Phaser.Scene {
   completeHold(hd) {
     hd.ended = true;
     this.score += 2;
-    this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, '+2 Tam!', '#e8c26a');
+    this.popText(hd.tile.x, hd.tile.y + hd.tile.h / 2 - 60, T('+2 Tam!'), P.accentCss);
     // Coşku artar ama alkış çalınmaz: uzun karolar sık, alkış ezginin üstüne binmesin
     if (this.concert) this.handleConcert(this.concert.holdComplete().filter((e) => e.type !== 'applause'));
-    hd.tile.setFillStyle(GOLD, 1);
+    hd.tile.setFillStyle(P.accent, 1);
     this.tweens.add({ targets: [hd.tile, hd.fill], alpha: 0, duration: 250 });
     this.updateHud();
   }
@@ -494,7 +501,8 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.invulnUntil = this.time.now + 500;
-    this.cameras.main.shake(120, 0.004);
+    this.shake(120, 0.004);
+    buzz('miss');
     playMidi(40, 0.7, 0.35);
     this.tweens.add({ targets: this.livesText, scale: 1.35, yoyo: true, duration: 120 });
     if (tile) {
@@ -513,10 +521,6 @@ export class GameScene extends Phaser.Scene {
   advance() {
     this.groups.delete(this.current);
     this.current++;
-    // Sonsuz modda giderek hızlanır
-    if (this.track.total === Infinity && this.current % 16 === 0) {
-      this.setMult(Math.min(this.diff.mult * 2, this.mult + 0.04));
-    }
     if (this.current >= this.track.total) {
       this.state = 'over';
       this.updateHud();
@@ -542,7 +546,8 @@ export class GameScene extends Phaser.Scene {
 
   fail({ lane, y, tile }) {
     this.state = 'over';
-    this.cameras.main.shake(180, 0.006);
+    this.shake(180, 0.006);
+    buzz('fail');
     playMidi(40, 0.9, 0.6);
     playMidi(41, 0.9, 0.6);
 
@@ -578,13 +583,12 @@ export class GameScene extends Phaser.Scene {
     const total = this.track.total;
     this.cfg.onEnd({
       won,
-      endless: total === Infinity,
       score: this.score,
       maxCombo: this.maxCombo,
       misses: this.misses,
       livesLeft: this.lives,
       concert: this.concert ? this.concert.summary(won) : null,
-      progress: total === Infinity ? null : Math.round((Math.min(this.current, total) / total) * 100),
+      progress: Math.round((Math.min(this.current, total) / total) * 100),
     });
   }
 

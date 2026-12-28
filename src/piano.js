@@ -1,6 +1,7 @@
 // Kuyruklu Piyano: serbest çalma modu
 import { playMidi, unlockAudio } from './audio.js';
 import { midiToName, midiToTurkish } from './notes.js';
+import { T } from './i18n.js';
 
 // Görünen tuşlar: Do'dan bir sonraki oktavın Mi'sine kadar (10 beyaz, 7 siyah)
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
@@ -36,20 +37,20 @@ export function setPianoActive(v) {
 export function initPiano(container) {
   container.innerHTML = `
     <div class="section-head">
-      <h2>SERBEST ÇALIŞ</h2>
-      <span class="hint">Birden fazla parmakla akor basabilirsin</span>
+      <h2>${T('SERBEST ÇALIŞ')}</h2>
+      <span class="hint">${T('Birden fazla parmakla akor basabilirsin')}</span>
     </div>
     <div class="piano-now">
       <div class="now-tr">—</div>
-      <div class="now-en">Bir tuşa dokun</div>
+      <div class="now-en">${T('Bir tuşa dokun')}</div>
     </div>
     <div class="octave">
-      <button class="oct-btn" data-d="-1" aria-label="Oktav aşağı">◀</button>
+      <button class="oct-btn" data-d="-1" aria-label="${T('Oktav aşağı')}">◀</button>
       <span class="oct-label"></span>
-      <button class="oct-btn" data-d="1" aria-label="Oktav yukarı">▶</button>
+      <button class="oct-btn" data-d="1" aria-label="${T('Oktav yukarı')}">▶</button>
     </div>
     <div class="keys"></div>
-    <p class="piano-tip">Bilgisayarda: <b>A S D F G H J K L Ş</b> beyaz, <b>W E T Y U O P</b> siyah tuşlar · <b>Z / X</b> oktav</p>
+    <p class="piano-tip">${T('Bilgisayarda: <b>A S D F G H J K L Ş</b> beyaz, <b>W E T Y U O P</b> siyah tuşlar · <b>Z / X</b> oktav')}</p>
   `;
   keysEl = container.querySelector('.keys');
   octLabel = container.querySelector('.oct-label');
@@ -71,7 +72,7 @@ function changeOctave(d) {
 }
 
 function renderKeys() {
-  octLabel.textContent = `Oktav ${octave}`;
+  octLabel.textContent = `${T('Oktav')} ${octave}`;
   const base = (octave + 1) * 12;
   let html = '';
   WHITE.forEach((off) => {

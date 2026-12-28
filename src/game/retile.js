@@ -15,7 +15,7 @@ const isMelody = (n) => n[3] >= MELODY_MIN;
 const near = (a, b) => Math.abs(a - b) < EPS;
 
 /** Karoları aynı anda başlayan notalara (tık) ayırır. */
-function toOnsets(tiles, melodyOnly) {
+export function toOnsets(tiles, melodyOnly) {
   const list = [];
   let bar = 0;
   let label;

@@ -1,6 +1,7 @@
 // Ses motoru: gerçek kuyruklu piyano kayıtları (Salamander Grand Piano, CC BY 3.0).
 // Kayıtlar yüklenene kadar yedek olarak sentez ses kullanılır.
 import { load, save } from './storage.js';
+import { setting, onSetting } from './settings.js';
 
 const SAMPLE_NOTES = ['C', 'Ds', 'Fs', 'A'];
 const SAMPLE_PC = [0, 3, 6, 9];
@@ -10,10 +11,17 @@ const VOLUME = 0.85;
 
 let ctx = null;
 let master = null;
+let pianoBus = null; // ayarlardaki piyano seviyesi
 let muted = load('muted', false);
 const buffers = new Map(); // midi -> AudioBuffer
 let loadPromise = null;
 let pending = []; // henüz başlamamış planlanmış sesler
+
+/** Ayardaki 0-100 seviyesini kulağa doğal gelen kazanca çevirir */
+export const level = (key) => (setting(key) / 100) ** 1.6;
+onSetting((key) => {
+  if (key === 'piano' && pianoBus) pianoBus.gain.setTargetAtTime(level('piano'), ctx.currentTime, 0.02);
+});
 
 function ensureContext() {
   if (ctx) return ctx;
@@ -26,6 +34,9 @@ function ensureContext() {
   comp.threshold.value = -14;
   comp.ratio.value = 3;
   master.connect(comp).connect(ctx.destination);
+  pianoBus = ctx.createGain();
+  pianoBus.gain.value = level('piano');
+  pianoBus.connect(master);
   return ctx;
 }
 
@@ -87,7 +98,7 @@ function nearestSample(midi) {
 function voice(midi, when, dur, velocity) {
   const sm = nearestSample(midi);
   const gain = ctx.createGain();
-  gain.connect(master);
+  gain.connect(pianoBus);
   const v = Math.max(0.05, Math.min(1, velocity));
 
   if (sm === null) {

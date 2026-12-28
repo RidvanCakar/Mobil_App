@@ -1,10 +1,14 @@
 // Seyirci sesleri: alkış, ıslık, "oooh", homurtu. Tamamen WebAudio ile üretilir (ses dosyası yok).
-import { getAudioOut } from './audio.js';
+import { getAudioOut, level } from './audio.js';
+import { setting } from './settings.js';
+
+const BUS = 0.55; // seyirci piyanonun önüne geçmesin
 
 let noiseBuf = null;
 let bus = null;
 
 function setup() {
+  if (setting('crowd') === 0) return null;
   const out = getAudioOut();
   if (!out) return null;
   const { ctx, master } = out;
@@ -15,9 +19,9 @@ function setup() {
   }
   if (!bus || bus.context !== ctx) {
     bus = ctx.createGain();
-    bus.gain.value = 0.55; // seyirci piyanonun önüne geçmesin
     bus.connect(master);
   }
+  bus.gain.value = BUS * level('crowd');
   return ctx;
 }
 

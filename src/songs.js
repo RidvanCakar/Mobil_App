@@ -17,58 +17,6 @@ function fixedSong(meta, source = SONG_DATA) {
   };
 }
 
-// Sonsuz mod: La minör pentatonik ezgi + Am–F–C–G akor yürüyüşü, her döngüde biraz farklı
-function endlessSong(meta) {
-  return {
-    ...meta,
-    create() {
-      const SCALE = [69, 72, 74, 76, 79, 81, 84, 86, 88];
-      const ROOTS = [45, 41, 48, 43];
-      const CHORDS = [
-        [57, 60, 64],
-        [53, 57, 60],
-        [55, 60, 64],
-        [55, 59, 62],
-      ];
-      const cache = [];
-      let step = 0;
-      let t = 0;
-      let idx = 3;
-      const gen = () => {
-        const bar = Math.floor(step / 8) % 4;
-        const pos = step % 8;
-        idx += Math.random() < 0.25 ? (Math.random() < 0.5 ? -2 : 2) : Math.floor(Math.random() * 3) - 1;
-        idx = Math.max(0, Math.min(SCALE.length - 1, idx));
-        let mel = SCALE[idx];
-        if (pos === 0) {
-          // Ölçü başında akora uyan bir notaya yaslan
-          const pcs = CHORDS[bar].map((n) => n % 12);
-          while (!pcs.includes(mel % 12) && idx > 0) mel = SCALE[--idx];
-        }
-        const d = pos === 7 && Math.random() < 0.5 ? 1 : 0.5;
-        const notes = [[mel, 0, d, 0.72]];
-        if (pos === 0) {
-          notes.push([ROOTS[bar], 0, 4, 0.6]);
-        } else if (pos <= 3) {
-          notes.push([CHORDS[bar][pos - 1], 0, 2, 0.32]); // akor sesleri de yalnızca dokunuşla gelir
-        }
-        const tile = { t, d, accent: pos === 0 ? 1 : 0, notes };
-        t += d;
-        step++;
-        return tile;
-      };
-      return {
-        total: Infinity,
-        tileBeat: 0.5,
-        next(i) {
-          while (cache.length <= i) cache.push(gen());
-          return cache[i];
-        },
-      };
-    },
-  };
-}
-
 const klasik = (m) => fixedSong({ ...m, category: 'klasik' });
 const turku = (m) => fixedSong({ ...m, category: 'turku' }, ALL_TURKU);
 
@@ -162,15 +110,6 @@ export const SONGS = [
   klasik({ id: 'canon', title: 'Canon in D', composer: 'Johann Pachelbel', badge: 'Barok' }),
   klasik({ id: 'prelude', title: 'Do Majör Prelüd', composer: 'Johann Sebastian Bach', badge: 'Prelüd' }),
   klasik({ id: 'nese', title: 'Neşeye Övgü', composer: 'Ludwig van Beethoven', badge: 'Senfoni' }),
-  endlessSong({
-    category: 'klasik',
-    id: 'sonsuz',
-    title: 'Sonsuz Nocturne Doğaçlama',
-    composer: 'Prosedürel Gam & Arpej Motoru',
-    badge: 'Sonsuz',
-    bpm: 120,
-    endless: true,
-  }),
 ];
 
 export const DIFFICULTIES = [

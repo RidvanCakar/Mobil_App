@@ -2,6 +2,7 @@
 // Sadece görüntü ve sesten sorumludur; kararları ConcertState (concert.js) verir.
 import Phaser from 'phaser';
 import * as sfx from '../crowdAudio.js';
+import { T } from '../i18n.js';
 
 const SKIN = [0xf1c9a5, 0xe0ac7e, 0xc68a5c, 0x8d5a3b];
 const HAIR = [0x1d140f, 0x3b2516, 0x6b4a2b, 0x9a9a9a, 0x2a1c14];
@@ -12,6 +13,7 @@ const POSES = ['sit', 'clap', 'cheer', 'halay'];
 
 const CHEERS = ['Bravo!', 'Yaşa!', 'Helal olsun!', 'Maşallah!', 'Bir daha!', 'Süpersin!', 'Oley!', 'Çok güzel!'];
 const MURMURS = ['Hıh…', 'Ooo…', 'Tüh!', 'Hay aksi!', 'Ne oldu?'];
+const POLITE = ['Fena değil'];
 const LEAVES = ['Ben kaçtım', 'Gidiyorum…', 'Sıkıldım'];
 
 const TEX_W = 80;
@@ -376,7 +378,8 @@ export class Crowd {
     return arr.slice(0, Math.max(0, Math.min(k, arr.length)));
   }
 
-  bubble(p, text, color = 0x1a1a1a, bg = 0xffffff) {
+  bubble(p, phrase, color = 0x1a1a1a, bg = 0xffffff) {
+    const text = T(phrase);
     if (this.bubbles.length >= 3 || !p) return;
     // Konuşma balonu üstteki göstergelerin üstüne binmesin: arka sıradakiler yerine ön sıradan biri konuşsun
     if (p.row < this.rows - 2) {
@@ -521,7 +524,7 @@ export class Crowd {
       this.confetti();
     } else {
       present.forEach((p) => this.setPose(p, 'clap', 2500));
-      if (present[0]) this.bubble(this.sample(present, 1)[0], summary.stars >= 2 ? 'Bravo!' : 'Fena değil');
+      if (present[0]) this.bubble(this.sample(present, 1)[0], pick(summary.stars >= 2 ? CHEERS : POLITE));
     }
     sfx.finale(summary.attendance, this.people.length, summary.standingOvation);
   }

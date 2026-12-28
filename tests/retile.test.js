@@ -29,7 +29,7 @@ test('sus karonun boyuna katılmaz', () => {
 });
 
 test('bütün eserler, bütün zorluklar: dokunmadan ses yok, dokunuşlar yetişilebilir', () => {
-  for (const song of SONGS.filter((s) => !s.endless)) {
+  for (const song of SONGS) {
     for (const diff of DIFFICULTIES) {
       const run = song.create(diff);
       const sec = 60 / song.bpm / diff.mult;
@@ -53,9 +53,4 @@ test('türkülerde ezginin hiçbir notası kaybolmaz, eşlik kalmaz', () => {
     assert.deepEqual(got.slice(0, melody.length), melody, song.id);
     assert.ok(got.length - melody.length <= 1, `${song.id}: fazladan ses`);
   }
-});
-
-test('sonsuz mod: her ses dokunuş anında', () => {
-  const run = SONGS.find((s) => s.endless).create({});
-  for (let i = 0; i < 200; i++) assert.ok(run.next(i).notes.every((n) => n[1] === 0));
 });
